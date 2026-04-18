@@ -1,9 +1,11 @@
-"use client";
+'use client';
 
 import { useReducer, useCallback } from 'react';
 import { ArrowRightLeft, Info, AlertCircle } from 'lucide-react';
-import { useCurrencyData } from '@/hooks/useCurrencyData';
-import { convertCurrency, formatCurrency } from '@/utils/currencyUtils';
+import { motion } from 'motion/react';
+import { useCurrencyData } from '../hooks/useCurrencyData';
+import { convertCurrency, formatCurrency } from '../utils/currencyUtils';
+import { cn } from '../utils/designUtils';
 
 type ConverterState = {
   amount: number;
@@ -38,7 +40,16 @@ function converterReducer(state: ConverterState, action: ConverterAction): Conve
   }
 }
 
-export default function CurrencyPage() {
+const Skeleton = ({ className }: { className?: string }) => (
+  <motion.div
+    initial={{ opacity: 0.3 }}
+    animate={{ opacity: [0.3, 0.5, 0.3] }}
+    transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+    className={cn("bg-gray-200 rounded", className)}
+  />
+);
+
+export default function Home() {
   const [state, dispatch] = useReducer(converterReducer, initialState);
   const { currencies, rates, isLoading, error, lastUpdated } = useCurrencyData(state.fromCurrency);
 
@@ -50,14 +61,6 @@ export default function CurrencyPage() {
   const exchangeRate = rates[state.toCurrency] || 0;
   const inverseRate = exchangeRate > 0 ? (1 / exchangeRate) : 0;
   const convertedAmount = convertCurrency(state.amount, exchangeRate);
-
-  if (isLoading) {
-    return (
-      <div className="h-screen flex items-center justify-center bg-bg-light" role="status" aria-label="Cargando datos...">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-purple"></div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-bg-light font-sans text-text-main">
@@ -75,18 +78,18 @@ export default function CurrencyPage() {
 
       {/* Converter Card */}
       <div className="max-w-6xl mx-auto -mt-24 px-4 relative z-10 pb-20">
-        <div className="bg-white rounded-lg shadow-xl p-8">
+        <div className="bg-white rounded-lg shadow-xl p-8 md:p-12">
           {error && (
             <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex gap-3 text-red-700 text-sm" role="alert">
               <AlertCircle size={20} className="shrink-0" />
-              <p>Error en la sincronización. Mostrando datos de respaldo.</p>
+              <p>Failed to sync market rates. Showing cached or offline values.</p>
             </div>
           )}
 
           {/* Controls Row */}
           <div className="grid grid-cols-1 md:grid-cols-7 gap-6 items-end mb-12">
             <div className="md:col-span-2 space-y-2">
-              <label htmlFor="amount-input" className="block text-sm font-bold text-text-muted">Monto</label>
+              <label htmlFor="amount-input" className="block text-sm font-bold text-text-muted">Amount</label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" aria-hidden="true">$</span>
                 <input
@@ -103,16 +106,20 @@ export default function CurrencyPage() {
             </div>
 
             <div className="md:col-span-2 space-y-2">
-              <label htmlFor="from-currency" className="block text-sm font-bold text-text-muted">Desde</label>
+              <label htmlFor="from-currency" className="block text-sm font-bold text-text-muted">From</label>
               <select
                 id="from-currency"
                 value={state.fromCurrency}
                 onChange={(e) => dispatch({ type: 'SET_FROM_CURRENCY', payload: e.target.value })}
                 className="w-full border border-gray-300 rounded p-2.5 focus:ring-2 focus:ring-brand-purple outline-none appearance-none bg-white cursor-pointer font-medium"
               >
-                {Object.keys(currencies).map(code => (
-                  <option key={code} value={code}>{code} - {currencies[code].name}</option>
-                ))}
+                {Object.keys(currencies).length > 0 ? (
+                  Object.keys(currencies).map(code => (
+                    <option key={code} value={code}>{currencies[code].name}</option>
+                  ))
+                ) : (
+                  <option value={state.fromCurrency}>{state.fromCurrency}</option>
+                )}
               </select>
             </div>
 
@@ -120,23 +127,27 @@ export default function CurrencyPage() {
               <button
                 onClick={() => dispatch({ type: 'SWAP_CURRENCIES' })}
                 className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-brand-purple hover:bg-gray-100 transition-all active:scale-90"
-                aria-label="Intercambiar monedas"
+                aria-label="Swap from and to currencies"
               >
                 <ArrowRightLeft size={18} />
               </button>
             </div>
 
             <div className="md:col-span-2 space-y-2">
-              <label htmlFor="to-currency" className="block text-sm font-bold text-text-muted">Hacia</label>
+              <label htmlFor="to-currency" className="block text-sm font-bold text-text-muted">to</label>
               <select
                 id="to-currency"
                 value={state.toCurrency}
                 onChange={(e) => dispatch({ type: 'SET_TO_CURRENCY', payload: e.target.value })}
                 className="w-full border border-gray-300 rounded p-2.5 focus:ring-2 focus:ring-brand-purple outline-none appearance-none bg-white cursor-pointer font-medium"
               >
-                {Object.keys(currencies).map(code => (
-                  <option key={code} value={code}>{code} - {currencies[code].name}</option>
-                ))}
+                {Object.keys(currencies).length > 0 ? (
+                  Object.keys(currencies).map(code => (
+                    <option key={code} value={code}>{currencies[code].name}</option>
+                  ))
+                ) : (
+                  <option value={state.toCurrency}>{state.toCurrency}</option>
+                )}
               </select>
             </div>
           </div>
@@ -144,20 +155,33 @@ export default function CurrencyPage() {
           {/* Result Area */}
           <div className="flex flex-col md:flex-row justify-between items-center gap-12 border-gray-100">
             <div className="flex-1 text-center md:text-left" aria-live="polite">
-              <h2 className="text-3xl font-bold mb-1 text-text-muted">
-                {state.amount.toFixed(2)} {currencies[state.fromCurrency]?.name} =
-              </h2>
-              <h2 className="text-4xl font-black mb-6 text-brand-navy">
-                {formatCurrency(convertedAmount, state.toCurrency)} {currencies[state.toCurrency]?.name}
-              </h2>
-              <div className="space-y-1">
-                <p className="text-sm text-text-muted font-medium">
-                  1 {state.fromCurrency} = {exchangeRate.toFixed(6)} {state.toCurrency}
-                </p>
-                <p className="text-sm text-text-muted opacity-60">
-                  1 {state.toCurrency} = {inverseRate.toFixed(6)} {state.fromCurrency}
-                </p>
-              </div>
+              {isLoading ? (
+                <div className="space-y-4">
+                  <Skeleton className="h-8 w-48" />
+                  <Skeleton className="h-12 w-64" />
+                  <div className="space-y-2 pt-2">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-4 w-32" />
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <h2 className="text-3xl font-bold mb-1 text-text-muted">
+                    {state.amount.toFixed(2)} {currencies[state.fromCurrency]?.name || state.fromCurrency} =
+                  </h2>
+                  <h2 className="text-4xl md:text-5xl font-black mb-6 text-brand-navy">
+                    {formatCurrency(convertedAmount, state.toCurrency)} {currencies[state.toCurrency]?.name || state.toCurrency}
+                  </h2>
+                  <div className="space-y-1">
+                    <p className="text-sm text-text-muted font-medium">
+                      1 {state.fromCurrency} = {exchangeRate.toFixed(6)} {state.toCurrency}
+                    </p>
+                    <p className="text-sm text-text-muted opacity-60">
+                      1 {state.toCurrency} = {inverseRate.toFixed(6)} {state.fromCurrency}
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
 
             {/* Info Box */}
@@ -165,7 +189,7 @@ export default function CurrencyPage() {
               <div className="flex gap-3">
                 <Info size={20} className="text-brand-purple shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="text-sm text-[#4338ca] leading-relaxed">
-                  Usamos el tipo de cambio del mercado medio para nuestro convertidor. Solo con fines informativos.
+                  We use the mid-market rate for our Converter. This is for informational purposes only. You won't receive this rate when sending money.
                 </p>
               </div>
             </div>
@@ -176,12 +200,12 @@ export default function CurrencyPage() {
             <div className="flex items-center gap-2">
               <div className={`w-2 h-2 rounded-full ${error ? 'bg-red-400' : 'bg-green-400'}`} />
               <span className="text-[10px] uppercase tracking-widest font-bold text-text-muted opacity-50">
-                Estado: {error ? 'Caché Persistente' : 'Sincronizado'}
+                Data Status: {error ? 'Offline Cache' : 'Real-time Linked'}
               </span>
             </div>
-            <button className="text-xs text-brand-purple font-bold hover:underline transition-all">
-              Última actualización: {lastUpdated || 'N/A'}
-            </button>
+            <div className="text-xs text-brand-purple font-bold">
+              {currencies[state.fromCurrency]?.name || state.fromCurrency} to {currencies[state.toCurrency]?.name || state.toCurrency} conversion — Last updated {lastUpdated || 'N/A'}
+            </div>
           </div>
         </div>
       </div>

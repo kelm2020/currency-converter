@@ -1,6 +1,6 @@
 {
-  "name": "App Cambio",
-  "description": "Calculadora entre monedas profesional.",
+  "name": "Professional Currency Converter",
+  "description": "A high-performance currency conversion application built for a technical challenge.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }

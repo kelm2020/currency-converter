@@ -1,36 +1,34 @@
 # Architectural & Design Decisions
 
-## 1. Aesthetic Methodology (Bohemia Web Branding)
-- **Color Palette**: Strictly adhered to #ed7472 (Primary), #FFD700 (Accent), and #303841 (Background).
-- **Design Patterns**: Used Glassmorphism (`backdrop-blur-xl`) for main containers to create depth on the dark background. Implemented "Bento Box" layouts for the sidebar to provide auxiliary information without cluttering the main logic.
-- **Typography**: Paired "Inter" for body copy (legibility) with "Outfit" (simulated via sans fallback) for display headings to give a technical yet premium feel.
+## 1. Aesthetic Methodology
+- **Visual Identity**: Focused on a professional "Modern SaaS" aesthetic using a deep navy and vibrant purple palette to convey trust and technological precision.
+- **Design Patterns**: Implemented focused layouts that prioritize data clarity. Used subtle depth through shadows and specialized card structures to organize currency information logically.
+- **Typography**: Optimized for legibility at all scales using the "Inter" typeface, balanced with distinct weights to establish a clear information hierarchy.
 
 ## 2. Technical Implementation (Resilient Core)
-- **API Strategy**: Switched from standard `fetch` to **TanStack Query v5** to implement resilient data fetching, automated caching (staleTime), and background syncing.
-- **Validation**: Integrated **Zod** for runtime schema validation. This ensures the data contract from VatComply is strictly followed before entering the React state.
-- **State Management**: Migrated from `useState` to a `useReducer` pattern in the main container. This centralizes the converter logic (amount, from/to currency) and ensures predictable state transitions.
-- **Layered Architecture**: Separated concerns into specialized layers:
-    - **Services**: Pure fetch logic with Zod validation.
-    - **Hooks**: Custom `useCurrencyData` hook for orchestration.
-    - **Utilities**: Pure functions for math and formatting.
-- **Quality Assurance**: Implemented **TDD** using **Vitest**. Critical business logic like `convertCurrency` is unit-tested.
+- **API Strategy**: Integrated a custom backend-for-frontend (BFF) to orchestration data from VatComply, ensuring resilient data fetching and automated transformations.
+- **State Management**: Utilized the `useReducer` pattern to encapsulate complex converter state transitions (amounts, currency pairs), ensuring predictable UI updates.
+- **Layered Architecture**: Strictly separated concerns into:
+    - **Services**: Type-safe API integration using Zod.
+    - **Hooks**: Reactive data orchestration.
+    - **Utilities**: Functional core for formatting and calculation.
+- **Resilience**: Implemented a multi-tier fallback system (RAM -> Disk Cache -> Default Snapshot) to maintain service availability even during upstream outages.
 
 ## 3. UX & Accessibility (a11y)
 - **Labeling**: Every interactive element is properly labeled for screen readers.
 - **Feedback**: Used `aria-live` regions to announce conversion results as they change.
-- **Semantic HTML**: Ensured proper usage of roles and landmarks to navigate the "App Cambio" efficiently.
-- **UX Clarity**: Enhanced currency dropdowns to display both the currency code and full name (e.g., "USD - US Dollar") to provide immediate context and reduce ambiguity for users.
+- **Semantic HTML**: Ensured proper usage of roles and landmarks to navigate the application efficiently.
 
 ## 4. Backend For Frontend (BFF) & Resilience
-- **Architecture**: Migrated to **Next.js (App Router)** to unify the frontend and BFF in a single process. API Route Handlers in `src/app/api/` serve as the backend.
-- **Data Transformation**: The BFF handles heavy logic, joining rates with metadata and returning a clean array `[{ code, rate, name, symbol }]`.
+- **Architecture**: Implemented a BFF using Express nodes. This layer handles the heavy lifting of joining rates and currency metadata.
+- **Data Transformation**: The BFF transforms the flat exchange rates API response into a rich array of objects `[{ code, rate, name, symbol }]`, conforming to the frontend's needs.
 - **Multi-Layered Fallback Mechanism**:
-    - **Tier 1 (Disk Cache)**: Uses Node.js `fs` to persist successful responses in `.cache/`.
-    - **Tier 2 (Stale-while-revalidate)**: Leverages Next.js fetch cache and HTTP headers.
-    - **Tier 3 (Static Defaults)**: Hardcoded core currencies provide emergency continuity.
-- **Future Proofing**: Architecture is ready for API Key injection via `.env`.
+    - **Tier 1 (Disk Cache)**: Every successful API response is persisted to a local `.cache/` directory on the server.
+    - **Tier 2 (Stale-while-revalidate)**: Implemented aggressive caching headers to serve stale content while updating in the background.
+    - **Tier 3 (Static Defaults)**: In case of total API/Cache failure, the BFF serves a pre-defined set of major currencies (USD, EUR, GBP) to ensure UI continuity.
+- **Resilience & Validation**: Used **Zod** on the server to validate both incoming query parameters and external API responses before any transformation occurs.
+- **Performance**: Implemented `Cache-Control` headers to reduce external API pressure.
 
-## 5. Local Development Workflow
-- **Spec-Driven Development**: The app follows a modular structure suitable for local maintenance and easy Webflow migration.
-- **Quality**: Integrated **Vitest** for unit testing of core utils.
-- **Tooling**: Pure Tailwind CSS for local compilation, ensuring no external CDN dependencies for styling.
+## 5. Spec-Driven Development
+- The app follows a strictly modular structure, separating types, services, and UI components. 
+- Developed with portability in mind: components are contained and use class-based styling that ensures maintainability across different environments.

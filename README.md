@@ -1,82 +1,73 @@
-# App Cambio | Bohemia Web
+# Professional Currency Converter (BFF + Next.js)
 
-### Calculadora de Monedas Resiliente (BFF + Next.js)
+A high-performance currency conversion application designed with **Clean Architecture** and **AI-First Resilience**. This project implements a **Backend-for-Frontend (BFF)** pattern using Next.js App Router to orchestration data from the VatComply API.
 
-Este proyecto es una aplicación profesional de conversión de monedas diseñada con una arquitectura de **Backend For Frontend (BFF)** integrada en Next.js (App Router). Enfocada en la resiliencia, el rendimiento y una experiencia de usuario de alta fidelidad.
+## 🚀 Quick Start (Local Environment)
 
----
+### Prerequisites
+- **Node.js**: Version 20.x or higher (LTS recommended)
+- **Package Manager**: npm (v10.x+) or yarn
 
-## 🚀 Inicio Rápido (Entorno Local)
+### Installation
+1. **Clone the repository**:
+   ```bash
+   git clone <repository-url>
+   cd currency-converter
+   ```
 
-### Prerrequisitos
-* **Node.js**: Versión 18.x o superior (LTS recomendada).
-* **NPM**: Incluido con Node.js.
-
-### Instalación
-1. **Clonar/Descargar** el proyecto en tu máquina local.
-2. **Instalar dependencias**:
+2. **Install dependencies**:
    ```bash
    npm install
    ```
-3. **Configurar variables de entorno**:
-   Copia el archivo de ejemplo y ajusta si es necesario (para desarrollo local, los valores por defecto funcionan):
-   ```bash
-   cp .env.example .env.local
-   ```
-4. **Ejecutar el servidor de desarrollo**:
+
+3. **Run locally**:
    ```bash
    npm run dev
    ```
-   La aplicación estará disponible en [http://localhost:3000](http://localhost:3000).
 
----
+## 🛠️ Development Guide
 
-## 🏗️ Arquitectura del Proyecto
-
-La aplicación utiliza un patrón **Feature-Based** con una capa de **BFF** para desacoplar el frontend de la complejidad de la API externa:
-
-*   **Frontend (Cliente)**:
-    *   **TanStack Query**: Maneja el estado asíncrono y el caché en el navegador.
-    *   **Tailwind CSS**: Estilos compilados localmente para un diseño "Bento Box" y modo claro profesional.
-    *   **Motion**: Animaciones suaves para transiciones de estado.
-*   **BFF (Servidor)**:
-    *   **Route Handlers**: Ubicados en `src/app/api/`, actúan como proxy y transformador de datos.
-    *   **Zod Validation**: Validación estricta de esquemas para prevenir errores de tipo en tiempo de ejecución.
-    *   **Fallback Mechanism**: Si la API de VatComply falla, el BFF intenta servir datos de un caché persistente en disco (`.cache/`) o valores por defecto.
-
----
-
-## 🧪 Guía de Desarrollo y Calidad
-
-### Pruebas Unitarias
-Utilizamos **Vitest** para garantizar la integridad de la lógica de negocio:
+### Running locally
+To start the full ecosystem (Frontend + BFF):
 ```bash
-# Ejecutar una vez
+npm run dev
+```
+The application will be available at [http://localhost:3000](http://localhost:3000).
+
+### Running Tests
+We use **Vitest** for fast, local unit testing:
+```bash
 npm run test
-
-# Modo observación
-npm run test:watch
 ```
-Los tests se encuentran en archivos `.test.ts` (ej: `src/utils/currencyUtils.test.ts`).
 
-### Linting
-Para mantener la consistencia del código:
+### Building for Production
 ```bash
-npm run lint
+npm run build
+npm run start
 ```
 
----
+## 🏗️ Project Architecture
 
-## 🛠️ Troubleshooting (Resolución de Problemas)
+This project follows a **Feature-Based** and **Layered Architecture**:
 
-*   **Puerto 3000 ocupado**: 
-    Asegúrate de que no haya otros procesos ejecutándose en el puerto 3000. Puedes cerrarlos o cambiar el puerto en el script de `package.json` (aunque se recomienda mantener el 3000 para este ecosistema).
-*   **API de VatComply no responde**: 
-    El sistema entrará automáticamente en modo "Caché Persistente". Verás un indicador en la parte inferior de la tarjeta de conversión ("Estado: Caché Persistente"). Puedes verificar los logs en la terminal para confirmar los intentos de reintento del BFF.
-*   **Errores de Tipado**: 
-    Si realizas cambios en la estructura de la API, asegúrate de actualizar los esquemas de **Zod** en `src/types.ts` y las rutas del API correspondientes.
+- **BFF (Backend-for-Frontend)**: Located in `src/app/api/`. These routes handle data fetching from upstream APIs, validation with **Zod**, and transformation for frontend consumption.
+- **Frontend Layer**: Built with **Next.js App Router** and **Tailwind CSS**. 
+- **Data Fetching Layer**: Powered by **TanStack Query** (React Query) with optimized `staleTime` and caching strategies to minimize network overhead.
+- **Service Layer**: Pure logic for API communication, decoupled from UI components.
+- **Utility Layer**: Pure functional logic (calculations, formatting) with 100% test coverage.
 
----
+## 🕵️ Troubleshooting
 
-## 🛡️ Pensamiento Arquitectónico Resiliente
-Aunque la API de VatComply es de libre acceso, el BFF está diseñado para inyectar una `VAT_COMPLY_API_KEY` desde el entorno de forma sencilla. Simplemente añade la clave a tu archivo `.env.local` y el servidor la utilizará automáticamente en las cabeceras de petición (preparado en `src/app/api/`).
+### Port 3000 is occupied
+If you receive an `EADDRINUSE` error, you can change the port in `package.json` scripts or run:
+```bash
+npm run dev -- -p 3001
+```
+
+### API Failures
+The BFF is designed with resilience in mind. If the upstream VatComply API is down, check the server logs in your terminal. The BFF uses Next.js `revalidate` for stale-while-revalidate caching, meaning it may serve slightly older data if the upstream is unreachable.
+
+## 🛡️ Resilience & Scaling
+- **Validation**: Every API response is strictly validated using **Zod** schemas.
+- **Caching**: Multi-layer caching (Browser -> BFF -> Upstream).
+- **Clean Code**: SOLID principles followed throughout the codebase for ease of maintainability and testing.

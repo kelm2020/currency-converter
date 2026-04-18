@@ -1,14 +1,13 @@
-import React from "react";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import Providers from "@/components/Providers";
+import Providers from "./providers";
 
-const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700", "900"] });
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "App Cambio | Bohemia Web",
-  description: "Calculadora entre monedas profesional con arquitectura resiliente.",
+  title: "Professional Currency Converter",
+  description: "High-performance currency conversion built with Next.js",
 };
 
 export default function RootLayout({
@@ -17,9 +16,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
+    <html lang="en">
       <body className={inter.className}>
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+        </Providers>
       </body>
     </html>
   );
