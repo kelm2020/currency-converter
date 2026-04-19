@@ -63,3 +63,18 @@ Refactored the application into a robust, 4-layered "Spec-Driven" architecture t
     - **Internationalization**: Implemented `Intl.NumberFormat` for precise, localized currency display.
     - **Design Consistency**: Followed a 24pt grid system with Tailwind CSS, utilizing high-contrast typography and subtle `motion/react` animations for a "Premium OS" feel.
 - **Developer Experience (DX)**: Configured **TSConfig Path Aliases** (`@/*` -> `src/*`) and `baseUrl` to ensure clean imports and standardized project navigation.
+
+## 8. Quality Assurance & Resilient Testing (SDET Approach)
+
+Implemented a multi-layered testing strategy to guarantee the stability of the financial logic and UI integrity:
+
+- **Unified Logic & Integration Strategy (Vitest + MSW)**:
+    - **Choice of Runner**: Selected **Vitest** for its high speed and seamless integration with the Vite ecosystem, replacing legacy testing runners.
+    - **API Mocking**: Integrated **Mock Service Worker (MSW)** to intercept network requests at the application boundary, allowing for deterministic integration tests of the `CurrencyConverterApp` without hitting actual production APIs.
+    - **JSX Parsing Fix**: To resolve the "JSX: preserve" conflict common in Next.js projects, a dedicated `vitest.config.ts` was created with `esbuild` overrides (`jsx: 'react-jsx'`) and `jsxRuntime: 'automatic'`, ensuring proper parsing of `.tsx` files during test execution.
+- **End-to-End Orchestration (Playwright)**:
+    - **Choice of Tool**: **Playwright** was selected for its superior reliability and speed in validating complex user journeys (e.g., inputting amounts, swapping currencies, and verifying precise formatting).
+    - **Tool Isolation**: Configured strict `include`/`exclude` patterns in the Vitest configuration to prevent Vitest from attempting to execute Playwright `.spec.ts` files, eliminating cross-tool runtime errors.
+- **Coverage & Visibility**:
+    - **Metadata Validation**: Enforced strict unit testing of Zod schemas to protect against upstream contract breakage.
+    - **Report Generation**: Implemented **v8 coverage** reporting and Vitest UI to provide real-time visibility into testing health and code hotspots.
