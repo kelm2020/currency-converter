@@ -8,6 +8,7 @@ export default defineConfig({
   })],
   // Force JSX transformation for Vitest, regardless of tsconfig.json
   esbuild: {
+    // @ts-ignore - Vitest needs this override but Next.js type check might complain
     jsx: 'react-jsx',
   },
   test: {

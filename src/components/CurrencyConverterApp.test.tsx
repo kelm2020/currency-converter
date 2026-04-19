@@ -37,7 +37,8 @@ describe('CurrencyConverter Integration', () => {
 
     // Wait for the mock API response to be processed
     await waitFor(() => {
-      const resultElement = screen.getByText(/US Dollar equals/i);
+      // The new UI uses "=" instead of "equals" according to the PDF design
+      const resultElement = screen.getByText(/US Dollar =/i);
       expect(resultElement).toBeInTheDocument();
     }, { timeout: 3000 });
 
