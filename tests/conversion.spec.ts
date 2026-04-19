@@ -19,32 +19,36 @@ test.describe('Currency Conversion Flow', () => {
     await selects.nth(1).selectOption({ label: 'Euro' });
 
     // 3. Verify the result exists and contains expected value
-    // The component uses full names like "Euro" in the result heading
     const resultHeading = page.locator('h2').last();
     
-    // Wait for the specific result to appear (allowing for API delay)
-    // The UI renders "X.XXXX Euro"
-    await expect(resultHeading).toContainText('Euro', { timeout: 15000 });
-    
-    // Check that it's a non-zero number
-    const resultText = await resultHeading.innerText();
-    expect(parseFloat(resultText.replace(/[^0-9.]/g, ''))).toBeGreaterThan(0);
+    // UI renders "X.XXXX Euro" - We wait for the value to be greater than 0
+    await expect(async () => {
+      const text = await resultHeading.innerText();
+      const value = parseFloat(text.replace(/[^0-9.]/g, '')) || 0;
+      expect(value).toBeGreaterThan(0);
+      expect(text).toContain('Euro');
+    }).toPass({ timeout: 15000 });
   });
 
   test('should swap currencies', async ({ page }) => {
     const fromSelect = page.locator('select').first();
+    const toSelect = page.locator('select').nth(1);
     
-    // Wait for initial value to be populated
-    await expect(fromSelect).not.toHaveValue('', { timeout: 10000 });
+    // Wait for the currency list to be loaded into the selects
+    await expect(fromSelect.locator('option')).not.toHaveCount(0, { timeout: 10000 });
+    
     const initialFromValue = await fromSelect.inputValue();
+    const initialToValue = await toSelect.inputValue();
     
     const swapButton = page.locator('button[aria-label="Swap currencies"]');
     await swapButton.click();
     
-    // Verify it swapped (the value should change)
-    await expect(fromSelect).not.toHaveValue(initialFromValue, { timeout: 5000 });
+    // Use Playwright's auto-retrying assertions to wait for state synchronization
+    await expect(fromSelect).toHaveValue(initialToValue, { timeout: 5000 });
+    await expect(toSelect).toHaveValue(initialFromValue, { timeout: 5000 });
+    
     const newFromValue = await fromSelect.inputValue();
-    expect(newFromValue).not.toBe(initialFromValue);
+    expect(newFromValue).toBe(initialToValue);
     expect(newFromValue).not.toBe('');
   });
 });
