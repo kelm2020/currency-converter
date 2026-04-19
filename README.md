@@ -75,11 +75,11 @@ npm run test:coverage
 ### 2. End-to-End Tests (Playwright)
 Validates critical user journeys in a real browser environment.
 ```bash
-# First, ensure the dev server is running
-npm run dev
+# 1. Install required browsers (only needed once)
+npm run test:e2e:install
 
-# In a new terminal, run E2E tests
-# Note: First time users may need to run 'npx playwright install'
+# 2. Run E2E tests
+# Playwright will automatically start the dev server if it's not already running
 npm run test:e2e
 ```
 
