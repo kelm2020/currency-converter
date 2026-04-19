@@ -1,0 +1,11 @@
+{
+  "*.{js,jsx,ts,tsx}": [
+    "eslint --fix",
+    "prettier --write",
+    "vitest related --run",
+    "node scripts/verify-schema-sync.js"
+  ],
+  "*.{json,md,css,scss}": [
+    "prettier --write"
+  ]
+}
