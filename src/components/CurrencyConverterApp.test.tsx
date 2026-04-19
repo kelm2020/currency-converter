@@ -2,9 +2,27 @@ import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { render, screen, waitFor } from '@testing-library/react';
 import CurrencyConverterApp from '@/components/CurrencyConverterApp';
-import Providers from '@/app/providers';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
 import React from 'react';
+
+// Create a custom QueryClient for tests with retries disabled
+const createTestQueryClient = () => new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
+    },
+  },
+});
+
+const ProvidersTest = ({ children }: { children: React.ReactNode }) => {
+  const queryClient = createTestQueryClient();
+  return (
+    <QueryClientProvider client={queryClient}>
+      {children}
+    </QueryClientProvider>
+  );
+};
 
 // 1. Configure MSW (Mock Service Worker) for BFF endpoint
 const server = setupServer(
@@ -27,12 +45,12 @@ afterAll(() => server.close());
 describe('CurrencyConverter Integration', () => {
   it('shows loading state and then renders conversion result', async () => {
     render(
-      <Providers>
+      <ProvidersTest>
         <CurrencyConverterApp />
-      </Providers>
+      </ProvidersTest>
     );
 
-    // Verify initial loading state or presence of key elements
+    // Verify initial loading state
     expect(screen.getByText(/Amount/i)).toBeInTheDocument();
 
     // Wait for the mock API response to be processed
@@ -54,9 +72,9 @@ describe('CurrencyConverter Integration', () => {
     );
 
     render(
-      <Providers>
+      <ProvidersTest>
         <CurrencyConverterApp />
-      </Providers>
+      </ProvidersTest>
     );
 
     await waitFor(() => {
@@ -67,9 +85,9 @@ describe('CurrencyConverter Integration', () => {
   it('allows swapping currencies', async () => {
     // Already rendered in first test, but let's do a fresh one
     const { container } = render(
-      <Providers>
+      <ProvidersTest>
         <CurrencyConverterApp />
-      </Providers>
+      </ProvidersTest>
     );
 
     // Wait for data
@@ -92,9 +110,9 @@ describe('CurrencyConverter Integration', () => {
   it('allows changing current base currency', async () => {
     // Render
     render(
-      <Providers>
+      <ProvidersTest>
         <CurrencyConverterApp />
-      </Providers>
+      </ProvidersTest>
     );
 
     // Wait for data
