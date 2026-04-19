@@ -34,5 +34,18 @@ describe('Currency Logic Utilities', () => {
       const result = formatCurrency(1.1234567, 'USD');
       expect(result).toBe('1.123457'); // Rounds at 6th place
     });
+
+    it('falls back to toFixed if Intl.NumberFormat throws', () => {
+      const original = Intl.NumberFormat;
+      // @ts-ignore - Mocking specifically to trigger the catch block
+      Intl.NumberFormat = vi.fn().mockImplementation(() => {
+        throw new Error('Formatting failed');
+      });
+
+      const result = formatCurrency(1.123456, 'USD');
+      expect(result).toBe('1.123456');
+
+      Intl.NumberFormat = original;
+    });
   });
 });

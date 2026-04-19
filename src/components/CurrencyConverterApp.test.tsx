@@ -45,4 +45,71 @@ describe('CurrencyConverter Integration', () => {
     // Verify formatted result
     expect(screen.getByText(/0.85/)).toBeInTheDocument();
   });
+
+  it('shows error state when API fails', async () => {
+    server.use(
+      http.get('/api/exchange', () => {
+        return new HttpResponse(null, { status: 500 });
+      })
+    );
+
+    render(
+      <Providers>
+        <CurrencyConverterApp />
+      </Providers>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Market connection lost/i)).toBeInTheDocument();
+    });
+  });
+
+  it('allows swapping currencies', async () => {
+    // Already rendered in first test, but let's do a fresh one
+    const { container } = render(
+      <Providers>
+        <CurrencyConverterApp />
+      </Providers>
+    );
+
+    // Wait for data
+    await waitFor(() => screen.getByText(/US Dollar =/i));
+
+    const swapButton = container.querySelector('button[aria-label="Swap currencies"]');
+    if (!swapButton) throw new Error('Swap button not found');
+
+    // Initial state: USD to EUR (from mock)
+    // Click swap
+    const fireEvent = (await import('@testing-library/react')).fireEvent;
+    fireEvent.click(swapButton);
+
+    // Verify it swapped (should show Euro = US Dollar now)
+    await waitFor(() => {
+      expect(screen.getByText(/Euro =/i)).toBeInTheDocument();
+    });
+  });
+
+  it('allows changing current base currency', async () => {
+    // Render
+    render(
+      <Providers>
+        <CurrencyConverterApp />
+      </Providers>
+    );
+
+    // Wait for data
+    await waitFor(() => screen.getByText(/US Dollar =/i));
+
+    // Get the first selector (From)
+    const selectors = screen.getAllByRole('combobox');
+    const fireEvent = (await import('@testing-library/react')).fireEvent;
+    
+    // Change "From" to EUR
+    fireEvent.change(selectors[0], { target: { value: 'EUR' } });
+
+    // Verify it changed
+    await waitFor(() => {
+      expect(screen.getByText(/Euro =/i)).toBeInTheDocument();
+    });
+  });
 });
