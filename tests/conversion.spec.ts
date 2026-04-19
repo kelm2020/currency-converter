@@ -14,16 +14,17 @@ test.describe('Currency Conversion Flow', () => {
     const amountInput = page.locator('input[type="number"]');
     await amountInput.fill('100');
 
-    // 2. Select target currency (assuming CZK or EUR as destinations)
+    // 2. Select EUR as destination (using the visible name 'Euro')
     const selects = page.locator('select');
-    await selects.nth(1).selectOption('EUR');
+    await selects.nth(1).selectOption({ label: 'Euro' });
 
     // 3. Verify the result exists and contains expected value
-    // The component uses Intl.NumberFormat and large headings for the result
+    // The component uses full names like "Euro" in the result heading
     const resultHeading = page.locator('h2').last();
     
     // Wait for the specific result to appear (allowing for API delay)
-    await expect(resultHeading).toContainText('EUR', { timeout: 10000 });
+    // The UI renders "X.XXXX Euro"
+    await expect(resultHeading).toContainText('Euro', { timeout: 15000 });
     
     // Check that it's a non-zero number
     const resultText = await resultHeading.innerText();
@@ -32,12 +33,18 @@ test.describe('Currency Conversion Flow', () => {
 
   test('should swap currencies', async ({ page }) => {
     const fromSelect = page.locator('select').first();
+    
+    // Wait for initial value to be populated
+    await expect(fromSelect).not.toHaveValue('', { timeout: 10000 });
     const initialFromValue = await fromSelect.inputValue();
     
     const swapButton = page.locator('button[aria-label="Swap currencies"]');
     await swapButton.click();
     
+    // Verify it swapped (the value should change)
+    await expect(fromSelect).not.toHaveValue(initialFromValue, { timeout: 5000 });
     const newFromValue = await fromSelect.inputValue();
     expect(newFromValue).not.toBe(initialFromValue);
+    expect(newFromValue).not.toBe('');
   });
 });
