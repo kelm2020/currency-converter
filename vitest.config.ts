@@ -30,6 +30,23 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
+      // Exclude non-app logic and build artifacts from coverage metrics
+      exclude: [
+        '**/node_modules/**',
+        '**/dist/**',
+        '**/.next/**',
+        '**/storybook-static/**',
+        '**/*.stories.tsx',
+        '**/*.stories.ts',
+        '**/*.config.{js,ts,mjs}',
+        '**/test/**',
+        'tests/**', // Playwright tests
+        'src/types/**',
+        'src/app/api/**', // BFF routes
+        'src/i18n/**', // Boilerplate
+        '**/*.d.ts',
+      ],
+      all: true,
     },
   },
 });

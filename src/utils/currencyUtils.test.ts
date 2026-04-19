@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { convertCurrency, formatCurrency } from './currencyUtils';
 
 describe('Currency Logic Utilities', () => {
@@ -45,6 +45,7 @@ describe('Currency Logic Utilities', () => {
       const result = formatCurrency(1.123456, 'USD');
       expect(result).toBe('1.123456');
 
+      // @ts-ignore
       Intl.NumberFormat = original;
     });
   });

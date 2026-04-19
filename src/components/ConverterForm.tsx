@@ -1,103 +1,84 @@
 'use client';
 
 import React from 'react';
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { ArrowRightLeft } from 'lucide-react';
-import { useCallback } from 'react';
+import { ArrowLeftRight } from 'lucide-react';
 
-import { CurrenciesData } from '../lib/currency';
-
-interface ConverterFormProps {
-  currencies: CurrenciesData;
-  initialValues: {
-    amount: number;
-    from: string;
-    to: string;
-  };
+interface Currency {
+  code: string;
+  name: string;
+  rate: number;
 }
 
-export default function ConverterForm({ currencies, initialValues }: ConverterFormProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+interface ConverterFormProps {
+  amount: number;
+  setAmount: (val: number) => void;
+  from: string;
+  setFrom: (val: string) => void;
+  to: string;
+  setTo: (val: string) => void;
+  currencies: Currency[];
+  handleSwap: () => void;
+}
 
-  const createQueryString = useCallback(
-    (name: string, value: string) => {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set(name, value);
-      return params.toString();
-    },
-    [searchParams]
-  );
-
-  const updateParam = (name: string, value: string) => {
-    router.replace(`${pathname}?${createQueryString(name, value)}`, { scroll: false });
-  };
-
-  const handleSwap = () => {
-    const params = new URLSearchParams(searchParams.toString());
-    const currentFrom = params.get('from') || 'USD';
-    const currentTo = params.get('to') || 'EUR';
-    
-    params.set('from', currentTo);
-    params.set('to', currentFrom);
-    
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  };
-
+export default function ConverterForm({
+  amount,
+  setAmount,
+  from,
+  setFrom,
+  to,
+  setTo,
+  currencies,
+  handleSwap
+}: ConverterFormProps) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-7 gap-6 items-end mb-12">
-      <div className="md:col-span-2 space-y-2">
-        <label htmlFor="amount-input" className="block text-sm font-bold text-text-muted">Amount</label>
-        <div className="relative">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted">$</span>
-          <input
-            id="amount-input"
-            type="number"
-            min="0"
-            step="0.01"
-            defaultValue={initialValues.amount}
-            onChange={(e) => updateParam('amount', e.target.value)}
-            placeholder="0.00"
-            className="w-full border border-gray-300 rounded p-2.5 pl-7 focus:ring-2 focus:ring-brand-purple outline-none transition-all font-semibold"
-          />
-        </div>
+    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end mb-10">
+      <div className="md:col-span-3 space-y-2">
+        <label htmlFor="amount-input" className="block text-sm font-bold text-[#5c667b]">Amount</label>
+        <input
+          id="amount-input"
+          type="number"
+          value={amount}
+          onChange={(e) => setAmount(Math.max(0, parseFloat(e.target.value) || 0))}
+          className="w-full h-12 px-4 bg-white border border-gray-200 rounded-md font-bold focus:ring-2 focus:ring-[#5f37ff] focus:border-transparent outline-none transition-all shadow-sm"
+        />
       </div>
 
-      <div className="md:col-span-2 space-y-2">
-        <label htmlFor="from-currency" className="block text-sm font-bold text-text-muted">From</label>
+      <div className="md:col-span-4 space-y-2">
+        <label htmlFor="from-currency" className="block text-sm font-bold text-[#5c667b]">From</label>
         <select
           id="from-currency"
-          value={initialValues.from}
-          onChange={(e) => updateParam('from', e.target.value)}
-          className="w-full border border-gray-300 rounded p-2.5 focus:ring-2 focus:ring-brand-purple outline-none appearance-none bg-white cursor-pointer font-medium"
+          value={from}
+          onChange={(e) => setFrom(e.target.value)}
+          className="w-full h-12 px-4 bg-white border border-gray-200 rounded-md font-semibold focus:ring-2 focus:ring-[#5f37ff] outline-none cursor-pointer shadow-sm appearance-none"
+          style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%235c667b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '1.5em' }}
         >
-          {Object.keys(currencies).map(code => (
-            <option key={code} value={code}>{currencies[code].name}</option>
+          {currencies.map(c => (
+            <option key={`from-${c.code}`} value={c.code}>{c.name}</option>
           ))}
         </select>
       </div>
 
-      <div className="flex justify-center pb-1">
-        <button
+      <div className="md:col-span-1 flex justify-center pb-1">
+        <button 
           onClick={handleSwap}
-          className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-brand-purple hover:bg-gray-100 transition-all active:scale-90 shadow-sm"
+          className="w-10 h-10 flex items-center justify-center rounded-full border border-gray-200 text-[#5f37ff] hover:bg-[#e1e1ff] transition-all active:scale-95 shadow-sm"
           aria-label="Swap currencies"
         >
-          <ArrowRightLeft size={18} />
+          <ArrowLeftRight size={18} />
         </button>
       </div>
 
-      <div className="md:col-span-2 space-y-2">
-        <label htmlFor="to-currency" className="block text-sm font-bold text-text-muted">To</label>
+      <div className="md:col-span-4 space-y-2">
+        <label htmlFor="to-currency" className="block text-sm font-bold text-[#5c667b]">to</label>
         <select
           id="to-currency"
-          value={initialValues.to}
-          onChange={(e) => updateParam('to', e.target.value)}
-          className="w-full border border-gray-300 rounded p-2.5 focus:ring-2 focus:ring-brand-purple outline-none appearance-none bg-white cursor-pointer font-medium"
+          value={to}
+          onChange={(e) => setTo(e.target.value)}
+          className="w-full h-12 px-4 bg-white border border-gray-200 rounded-md font-semibold focus:ring-2 focus:ring-[#5f37ff] outline-none cursor-pointer shadow-sm appearance-none"
+          style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%235c667b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '1.5em' }}
         >
-          {Object.keys(currencies).map(code => (
-            <option key={code} value={code}>{currencies[code].name}</option>
+          {currencies.map(c => (
+            <option key={`to-${c.code}`} value={c.code}>{c.name}</option>
           ))}
         </select>
       </div>

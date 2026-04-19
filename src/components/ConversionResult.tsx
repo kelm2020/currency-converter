@@ -1,64 +1,81 @@
+'use client';
+
 import React from 'react';
-import { Info, AlertCircle } from 'lucide-react';
-import { getRates, getCurrencies } from '../lib/currency';
+import { Info, AlertTriangle } from 'lucide-react';
 import { formatCurrency } from '../utils/currencyUtils';
+import { motion, AnimatePresence } from 'motion/react';
 
 interface ConversionResultProps {
   amount: number;
   from: string;
+  fromName: string;
   to: string;
+  toName: string;
+  result: number;
+  isLoading: boolean;
+  isError: boolean;
 }
 
-export default async function ConversionResult({ amount, from, to }: ConversionResultProps) {
-  try {
-    const [data, currencies] = await Promise.all([
-      getRates(from),
-      getCurrencies()
-    ]);
+export default function ConversionResult({
+  amount,
+  from,
+  fromName,
+  to,
+  toName,
+  result,
+  isLoading,
+  isError
+}: ConversionResultProps) {
+  const exchangeRate = result > 0 && amount > 0 ? (result / amount) : 0;
+  const inverseRate = exchangeRate > 0 ? (1 / exchangeRate) : 0;
 
-    const exchangeRate = data.ratesRecord[to] || 0;
-    const inverseRate = exchangeRate > 0 ? (1 / exchangeRate) : 0;
-    const convertedAmount = amount * exchangeRate;
-
-    return (
-      <div className="flex flex-col md:flex-row justify-between items-center gap-12 pt-8 border-t border-gray-100">
-        <div className="flex-1 text-center md:text-left" aria-live="polite">
-          <h2 className="text-3xl font-bold mb-1 text-text-muted">
-            {amount.toFixed(2)} {currencies[from]?.name || from} =
-          </h2>
-          <h2 className="text-4xl md:text-5xl font-black mb-6 text-brand-navy">
-            {formatCurrency(convertedAmount, to)} {currencies[to]?.name || to}
-          </h2>
-          <div className="space-y-1">
-            <p className="text-sm text-text-muted font-medium">
-              1 {from} = {exchangeRate.toFixed(6)} {to}
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+      <AnimatePresence mode="wait">
+        {isLoading ? (
+          <motion.div 
+            key="loading" 
+            initial={{ opacity: 0 }} 
+            animate={{ opacity: 1 }} 
+            exit={{ opacity: 0 }}
+            className="flex items-center gap-3 text-[#5f37ff] py-4"
+          >
+            <div className="w-5 h-5 border-2 border-[#5f37ff] border-t-transparent rounded-full animate-spin" />
+            <span className="font-bold">Syncing market rates...</span>
+          </motion.div>
+        ) : isError ? (
+          <div className="flex items-center gap-3 text-red-500 py-4 font-bold">
+            <AlertTriangle size={20} />
+            <span>Market connection lost</span>
+          </div>
+        ) : (
+          <motion.div 
+            key="result"
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="space-y-1"
+          >
+            <p className="text-xl md:text-2xl font-bold text-[#2e3333]">
+              {amount.toFixed(2)} {fromName} =
             </p>
-            <p className="text-sm text-text-muted opacity-60">
+            <h2 className="text-3xl md:text-4xl font-black text-[#0c102a] pb-2">
+              {formatCurrency(result, to)} {toName}
+            </h2>
+            <p className="text-xs font-bold text-gray-400 mt-2 uppercase tracking-tight">
               1 {to} = {inverseRate.toFixed(6)} {from}
             </p>
-          </div>
-        </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-        {/* Info Box */}
-        <div className="bg-[#e1e1ff] p-6 rounded-xl border border-[#d1d1ff] max-w-sm">
-          <div className="flex gap-3">
-            <Info size={20} className="text-brand-purple shrink-0 mt-0.5" aria-hidden="true" />
-            <p className="text-sm text-gray-500 leading-relaxed">
-              We use the mid-market rate for our Converter. This is for informational purposes only. You won&apos;t receive this rate when sending money.
-            </p>
-          </div>
+      <div className="bg-[#e1e1ff] p-6 rounded-xl border border-[#d1d1ff]">
+        <div className="flex gap-3">
+          <Info size={16} className="text-[#5f37ff] shrink-0 mt-0.5" />
+          <p className="text-[13px] text-gray-500 leading-relaxed">
+            We use the mid-market rate for our Converter. This is for informational purposes only. You won&apos;t receive this rate when sending money.
+          </p>
         </div>
       </div>
-    );
-  } catch (error) {
-    return (
-      <div className="p-6 bg-red-50 border border-red-200 rounded-xl flex gap-4 text-red-700 items-center">
-        <AlertCircle size={24} />
-        <div>
-          <p className="font-bold">Sync Error</p>
-          <p className="text-sm opacity-80">Unable to fetch the latest market rates for {from}. Please try again later.</p>
-        </div>
-      </div>
-    );
-  }
+    </div>
+  );
 }

@@ -1,6 +1,6 @@
 import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import CurrencyConverterApp from '@/components/CurrencyConverterApp';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
@@ -26,7 +26,7 @@ const ProvidersTest = ({ children }: { children: React.ReactNode }) => {
 
 // 1. Configure MSW (Mock Service Worker) for BFF endpoint
 const server = setupServer(
-  http.get('/api/exchange', ({ request }) => {
+  http.get('/api/exchange', () => {
     return HttpResponse.json({
       base: 'USD',
       date: '2025-08-08',
@@ -83,7 +83,6 @@ describe('CurrencyConverter Integration', () => {
   });
 
   it('allows swapping currencies', async () => {
-    // Already rendered in first test, but let's do a fresh one
     const { container } = render(
       <ProvidersTest>
         <CurrencyConverterApp />
@@ -96,9 +95,7 @@ describe('CurrencyConverter Integration', () => {
     const swapButton = container.querySelector('button[aria-label="Swap currencies"]');
     if (!swapButton) throw new Error('Swap button not found');
 
-    // Initial state: USD to EUR (from mock)
     // Click swap
-    const fireEvent = (await import('@testing-library/react')).fireEvent;
     fireEvent.click(swapButton);
 
     // Verify it swapped (should show Euro = US Dollar now)
@@ -108,7 +105,6 @@ describe('CurrencyConverter Integration', () => {
   });
 
   it('allows changing current base currency', async () => {
-    // Render
     render(
       <ProvidersTest>
         <CurrencyConverterApp />
@@ -120,7 +116,6 @@ describe('CurrencyConverter Integration', () => {
 
     // Get the first selector (From)
     const selectors = screen.getAllByRole('combobox');
-    const fireEvent = (await import('@testing-library/react')).fireEvent;
     
     // Change "From" to EUR
     fireEvent.change(selectors[0], { target: { value: 'EUR' } });
