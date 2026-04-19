@@ -32,3 +32,19 @@
 ## 5. Spec-Driven Development
 - The app follows a strictly modular structure, separating types, services, and UI components. 
 - Developed with portability in mind: components are contained and use class-based styling that ensures maintainability across different environments.
+
+## 6. React 19 & Next.js Evolution (Server-First Refactor)
+
+Moved the application towards a **Next.js 15+ / React 19** native architecture to leverage modern performance patterns:
+
+- **Server-Side Data Orchestration**: Deprecated the internal BFF endpoints (`/api/*`) in favor of direct server-side logic (`src/lib/currency.ts`). This reduces internal network latency and moves sensitive or heavy logic out of the client bundle.
+- **Streaming & Suspense (UX)**: Implemented localized **Streaming**. The core UI (Form) is static/interactible immediately, while the data-dependent areas (Results) are wrapped in `<Suspense>`, providing a non-blocking experience while the server fetches market rates.
+- **Server Components by Default**: Most of the application now resides in Server Components. Only the interactive form elements use `'use client'`, significantly reducing the initial JavaScript payload.
+- **Progressive Enhancement (URL as State)**: Shifted state management from `useReducer` to **URL Search Parameters**. This ensures:
+    - **Persistence**: Refreshes or sharing links preserves the exact conversion state.
+    - **SEO**: Resulting pages are fully crawlable with pre-rendered data.
+    - **Resilience**: The app remains functional via standard form submissions even if hydration is delayed.
+- **Strict Architecture Alignment**: 
+    - **Unified Type Safety**: Shared inferred **Zod** types (`CurrenciesData`) between the server-side data library (`src/lib/currency.ts`) and client-side components (`src/components/ConverterForm.tsx`) to guarantee build-time safety.
+    - **Zero-Internal-Network Overhead**: By deleting the `/api/` directory entirely, we eliminated internal `fetch()` overhead, moving orchestration directly into the React component render tree.
+- **Optimistic UI (Completed)**: Utilized native Next.js navigation with `scroll: false` to provide instantaneous feedback during value entries.
