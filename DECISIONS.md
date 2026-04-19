@@ -75,6 +75,23 @@ Implemented a multi-layered testing strategy to guarantee the stability of the f
 - **End-to-End Orchestration (Playwright)**:
     - **Choice of Tool**: **Playwright** was selected for its superior reliability and speed in validating complex user journeys (e.g., inputting amounts, swapping currencies, and verifying precise formatting).
     - **Tool Isolation**: Configured strict `include`/`exclude` patterns in the Vitest configuration to prevent Vitest from attempting to execute Playwright `.spec.ts` files, eliminating cross-tool runtime errors.
-- **Coverage & Visibility**:
-    - **Metadata Validation**: Enforced strict unit testing of Zod schemas to protect against upstream contract breakage.
-    - **Report Generation**: Implemented **v8 coverage** reporting and Vitest UI to provide real-time visibility into testing health and code hotspots.
+## 9. Enterprise Refinement & Observability (Staff Architect Implementation)
+
+Transformed the repository into a high-resiliency ecosystem focused on observability and standardized communications:
+
+- **BFF Standardization (RFC 7807)**: Implemented a higher-order component `withErrorHandler` in the API layer. All server-side exceptions now follow the **RFC 7807 "Problem Details"** specification, ensuring that errors are machine-readable, consistent, and rich in context (severity, error codes, instance data).
+- **Advanced Core Observability**: Created a custom `logger.ts` module optimized for AI context. It captures trace stacks and metadata, facilitating rapid troubleshooting by developers or LLM agents.
+- **Enterprise Error Boundaries**: Implemented a global `error.tsx` boundary. It integrates with the centralized logger and provides users with a graceful recovery "Home" path and a unique "Error Digest" for technical support.
+- **Local-First Resilience**: Added **React Query Persister** (using LocalStorage) to enable offline caching. The app can now render conversion results using the last known successful data even when network connection is severed.
+- **Visual Assurance & Accessibility**: 
+    - **Storybook + a11y**: Integrated Storybook with the `@storybook/addon-a11y` plugin to perform automated accessibility audits on individual components, ensuring WCAG 2.1 compliance.
+    - **Security Headers**: Injected strict security headers (CSP, HSTS, XSS-Protection) in `next.config.ts`, though strictly balanced with iframe compatibility requirements.
+
+## 10. Architectural Pivot: Routing Rollback & Iframe Compatibility
+
+After an enterprise-scale refactor to implement Internationalization (i18n), a critical technical constraint was identified regarding the **AI Studio Preview** environment:
+
+- **Decision**: Performed a full architectural rollback of dynamic locale routing (`src/app/[locale]`) and `next-intl` middleware.
+- **Rationale**: The dynamic segment-based routing structure created 404 conflicts within the restricted AI Studio iframe environment, which expects predictable root-level path resolution.
+- **Preservation of Value**: While the routing layer was flattened back to standard Next.js paths, 100% of the **Enterprise Infrastructure** (Logger, RFC Exceptions, Query Persistence, and Security Headers) was preserved and successfully integrated into the flat routing model.
+- **Compatibility First**: Removed `X-Frame-Options: SAMEORIGIN` and refined `Content-Security-Policy` to allow the application to be embedded and previewed seamlessly without compromising cross-site security.

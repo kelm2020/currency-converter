@@ -1,14 +1,12 @@
 'use client';
 
-import React from 'react';
 import { useCurrencyConverter } from '@/hooks/useCurrencyConverter';
 import { RefreshCcw, AlertTriangle, ArrowLeftRight, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 /**
- * CurrencyConverterApp
- * Redesigned UI to match the PDF specification.
- * Includes Header, Hero Banner, and centered Calculator Card.
+ * Fallback Component (Non-i18n)
+ * Used if next-intl routing is causing issues in preview.
  */
 export default function CurrencyConverterApp() {
   const {
@@ -29,11 +27,11 @@ export default function CurrencyConverterApp() {
   const fromCurrencyData = currencies.find(c => c.code === from);
   const toCurrencyData = currencies.find(c => c.code === to);
 
-  const formatWithCode = (val: number, code: string) => {
+  const formatWithCode = (val: number, name: string) => {
     return new Intl.NumberFormat('en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 6,
-    }).format(val) + ' ' + code;
+    }).format(val) + ' ' + name;
   };
 
   const exchangeRate = result > 0 && amount > 0 ? (result / amount) : 0;
@@ -41,41 +39,33 @@ export default function CurrencyConverterApp() {
 
   return (
     <div className="min-h-screen bg-[#f0f2f5] font-sans text-[#2e3333]">
-      {/* 1. Navy Top Bar */}
       <nav className="h-12 bg-[#0c102a] flex items-center px-4 md:px-20 text-white font-bold text-sm">
         Currency Converter
       </nav>
 
-      {/* 2. Vibrant Purple Hero Banner */}
       <div className="bg-[#5f37ff] h-64 flex flex-col items-center justify-center text-white px-4 relative">
         <h1 className="text-xl md:text-2xl font-bold mb-12 text-center max-w-4xl tracking-tight">
           {amount.toFixed(amount % 1 === 0 ? 0 : 2)} {from} to {to} — Convert {fromCurrencyData?.name || from} to {toCurrencyData?.name || to}
         </h1>
       </div>
 
-      {/* 3. Centered Calculator Card */}
       <div className="max-w-6xl mx-auto -mt-24 px-4 relative z-10 pb-20">
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="bg-white rounded-lg shadow-xl p-8 md:p-12 border border-gray-100"
         >
-          {/* Inputs Row */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end mb-10">
-            {/* Amount */}
             <div className="md:col-span-3 space-y-2">
               <label className="block text-sm font-bold text-[#5c667b]">Amount</label>
-              <div className="relative group">
-                <input
-                  type="number"
-                  value={amount}
-                  onChange={(e) => setAmount(Math.max(0, parseFloat(e.target.value) || 0))}
-                  className="w-full h-12 px-4 bg-white border border-gray-200 rounded-md font-bold focus:ring-2 focus:ring-[#5f37ff] focus:border-transparent outline-none transition-all shadow-sm"
-                />
-              </div>
+              <input
+                type="number"
+                value={amount}
+                onChange={(e) => setAmount(Math.max(0, parseFloat(e.target.value) || 0))}
+                className="w-full h-12 px-4 bg-white border border-gray-200 rounded-md font-bold focus:ring-2 focus:ring-[#5f37ff] focus:border-transparent outline-none transition-all shadow-sm"
+              />
             </div>
 
-            {/* From */}
             <div className="md:col-span-4 space-y-2">
               <label className="block text-sm font-bold text-[#5c667b]">From</label>
               <select
@@ -90,7 +80,6 @@ export default function CurrencyConverterApp() {
               </select>
             </div>
 
-            {/* Swap Button */}
             <div className="md:col-span-1 flex justify-center pb-1">
               <button 
                 onClick={handleSwap}
@@ -101,7 +90,6 @@ export default function CurrencyConverterApp() {
               </button>
             </div>
 
-            {/* To */}
             <div className="md:col-span-4 space-y-2">
               <label className="block text-sm font-bold text-[#5c667b]">to</label>
               <select
@@ -117,7 +105,6 @@ export default function CurrencyConverterApp() {
             </div>
           </div>
 
-          {/* Results Area */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
             <AnimatePresence mode="wait">
               {isLoading ? (
@@ -154,7 +141,6 @@ export default function CurrencyConverterApp() {
               )}
             </AnimatePresence>
 
-            {/* Info Box */}
             <div className="bg-[#e1e1ff] p-6 rounded-xl border border-[#d1d1ff]">
               <div className="flex gap-3">
                 <Info size={16} className="text-[#5f37ff] shrink-0 mt-0.5" />
@@ -165,7 +151,6 @@ export default function CurrencyConverterApp() {
             </div>
           </div>
 
-          {/* Footer Metadata */}
           <div className="mt-10 pt-4 border-t border-gray-50 flex justify-end">
             <p className="text-[11px] text-gray-400 font-medium italic underline decoration-gray-200">
               {fromCurrencyData?.name} to {toCurrencyData?.name} conversion — Last updated {lastUpdated ? new Date(lastUpdated).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) + ' UTC' : 'recently'}
