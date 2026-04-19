@@ -24,6 +24,10 @@ const config: StorybookConfig = {
         "@": path.resolve(__dirname, "../src"),
       };
     }
+    // Force React to be available globally in the builder if needed
+    if (!config.define) config.define = {};
+    config.define['process.env.NODE_ENV'] = JSON.stringify(process.env.NODE_ENV || 'development');
+    
     return config;
   },
 };

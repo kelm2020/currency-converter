@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { ArrowRightLeft } from 'lucide-react';
 import { useCallback } from 'react';

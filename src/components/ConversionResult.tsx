@@ -1,3 +1,4 @@
+import React from 'react';
 import { Info, AlertCircle } from 'lucide-react';
 import { getRates, getCurrencies } from '../lib/currency';
 import { formatCurrency } from '../utils/currencyUtils';

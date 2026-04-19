@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import { useCurrencyConverter } from '@/hooks/useCurrencyConverter';
 import { RefreshCcw, AlertTriangle, ArrowLeftRight, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
