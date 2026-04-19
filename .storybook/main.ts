@@ -1,4 +1,4 @@
-import type { StorybookConfig } from "@storybook/nextjs";
+import type { StorybookConfig } from "@storybook/react-vite";
 import path from "path";
 
 const config: StorybookConfig = {
@@ -10,14 +10,14 @@ const config: StorybookConfig = {
     "@storybook/addon-a11y",
   ],
   framework: {
-    name: "@storybook/nextjs",
+    name: "@storybook/react-vite",
     options: {},
   },
   docs: {
     autodocs: "tag",
   },
   staticDirs: ["../public"],
-  webpackFinal: async (config) => {
+  async viteFinal(config) {
     if (config.resolve) {
       config.resolve.alias = {
         ...config.resolve.alias,
