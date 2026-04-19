@@ -22,6 +22,7 @@ const config: StorybookConfig = {
       config.resolve.alias = {
         ...config.resolve.alias,
         "@": path.resolve(__dirname, "../src"),
+        "next/navigation": path.resolve(__dirname, "mocks/next-navigation.tsx"),
       };
     }
     // Force React to be available globally in the builder if needed
