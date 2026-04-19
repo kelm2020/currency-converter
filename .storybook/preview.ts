@@ -21,6 +21,13 @@ const preview: Preview = {
         ],
       },
     },
+    backgrounds: {
+      default: 'light',
+      values: [
+        { name: 'light', value: '#f0f2f5' },
+        { name: 'dark', value: '#0c102a' },
+      ],
+    },
   },
 };
 
