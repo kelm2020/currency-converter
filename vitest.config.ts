@@ -36,6 +36,8 @@ export default defineConfig({
         '**/dist/**',
         '**/.next/**',
         '**/storybook-static/**',
+        '**/.storybook/**',
+        '**/scripts/**',
         '**/*.stories.tsx',
         '**/*.stories.ts',
         '**/*.config.{js,ts,mjs}',
