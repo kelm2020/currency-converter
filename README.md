@@ -79,6 +79,7 @@ Validates critical user journeys in a real browser environment.
 npm run dev
 
 # In a new terminal, run E2E tests
+# Note: First time users may need to run 'npx playwright install'
 npm run test:e2e
 ```
 
