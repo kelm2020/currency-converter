@@ -48,3 +48,18 @@ Moved the application towards a **Next.js 15+ / React 19** native architecture t
     - **Unified Type Safety**: Shared inferred **Zod** types (`CurrenciesData`) between the server-side data library (`src/lib/currency.ts`) and client-side components (`src/components/ConverterForm.tsx`) to guarantee build-time safety.
     - **Zero-Internal-Network Overhead**: By deleting the `/api/` directory entirely, we eliminated internal `fetch()` overhead, moving orchestration directly into the React component render tree.
 - **Optimistic UI (Completed)**: Utilized native Next.js navigation with `scroll: false` to provide instantaneous feedback during value entries.
+
+## 7. Spec-Driven Enterprise Architecture (Hybrid Professional Model)
+
+Refactored the application into a robust, 4-layered "Spec-Driven" architecture to ensure maximum scalability and developer experience (DX):
+
+- **Tier 1: Data Contracts (`src/lib/validations/`)**: Established a "Source of Truth" using **Zod**. Every data structure (API responses, internal state) is strictly validated at the boundaries, providing automated type synchronization and "Fail-Fast" security.
+- **Tier 2: Advanced BFF (`src/app/api/exchange/`)**: Re-instituted a dedicated Route Handler as an **Orchestration Layer**.
+    - **Payload Optimization**: Flat key-value pairs are transformed into UI-optimized arrays.
+    - **Caching (SWR)**: Leverages Next.js `revalidate` and custom headers for high-performance data serving.
+- **Tier 3: Business Logic & Async State (`src/hooks/`)**: Centralized application logic in a custom hook `useCurrencyConverter`.
+    - Integrated **TanStack Query (React Query)** for industry-standard state management, handling caching, retries, and loading/error states out of the box.
+- **Tier 4: Polished UI Components (`src/components/`)**:
+    - **Internationalization**: Implemented `Intl.NumberFormat` for precise, localized currency display.
+    - **Design Consistency**: Followed a 24pt grid system with Tailwind CSS, utilizing high-contrast typography and subtle `motion/react` animations for a "Premium OS" feel.
+- **Developer Experience (DX)**: Configured **TSConfig Path Aliases** (`@/*` -> `src/*`) and `baseUrl` to ensure clean imports and standardized project navigation.

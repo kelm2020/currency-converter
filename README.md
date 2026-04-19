@@ -1,73 +1,54 @@
-# Professional Currency Converter (BFF + Next.js)
+# Project: Professional Currency Converter (Spec-Driven Design)
 
-A high-performance currency conversion application designed with **Clean Architecture** and **AI-First Resilience**. This project implements a **Backend-for-Frontend (BFF)** pattern using Next.js App Router to orchestration data from the VatComply API.
+## 🏗 Architecture Layers
 
-## 🚀 Quick Start (Local Environment)
+This project implements a clean, production-ready architecture designed for scalability and maintainability, following a strictly layered structure.
 
-### Prerequisites
-- **Node.js**: Version 20.x or higher (LTS recommended)
-- **Package Manager**: npm (v10.x+) or yarn
+### 1. Data Contracts (`src/lib/validations/currencySchema.ts`)
+Uses **Zod** to define schemas for upstream API payloads and internal data structures. 
+- **Type Safety**: Generates TypeScript types directly from schemas for 100% synchronization.
+- **Fail-Fast**: Ensures that only validated data enters the system, preventing runtime crashes due to unexpected external API changes.
 
-### Installation
-1. **Clone the repository**:
-   ```bash
-   git clone <repository-url>
-   cd currency-converter
-   ```
+### 2. Backend For Frontend - BFF (`src/app/api/exchange/route.ts`)
+A dedicated Route Handler that serves as the "Orchestration Layer":
+- **Orchestration**: Consumes and merges data from multiple external sources (VatComply Rates & Currencies).
+- **Transformation**: Transforms complex key-value objects into UI-optimized arrays: `{ code, rate, name, symbol }`.
+- **Caching**: Implements SWR (Stale-While-Revalidate) using Next.js `revalidate` options.
 
-2. **Install dependencies**:
+### 3. Business Logic Hooks (`src/hooks/useCurrencyConverter.ts`)
+Encapsulates all converter logic:
+- **State Management**: Handles amount, source, and target currencies.
+- **Data Fetching**: Powered by **TanStack Query** for industry-standard caching, loading indicators, and error resilience.
+
+### 4. UI Components (`src/components/CurrencyConverterApp.tsx`)
+Professional implementation focusing on:
+- **UX**: Minimalist, centered Card design.
+- **Precision**: Uses `Intl.NumberFormat` for localized currency display.
+- **Animations**: Fluid transitions with `motion/react`.
+
+---
+
+## 🚀 Local Setup
+
+1. **Install Dependencies**:
    ```bash
    npm install
    ```
 
-3. **Run locally**:
+2. **Run Development Server**:
    ```bash
    npm run dev
    ```
+   Open [http://localhost:3000](http://localhost:3000).
 
-## 🛠️ Development Guide
+---
 
-### Running locally
-To start the full ecosystem (Frontend + BFF):
-```bash
-npm run dev
-```
-The application will be available at [http://localhost:3000](http://localhost:3000).
+## 🛠 Troubleshooting
 
-### Running Tests
-We use **Vitest** for fast, local unit testing:
-```bash
-npm run test
-```
+### Type Propagation Errors
+If TypeScript doesn't recognize a new currency field:
+- Run `npx tsc --noEmit` to verify type integrity.
+- Restart the TS Server in your IDE.
 
-### Building for Production
-```bash
-npm run build
-npm run start
-```
-
-## 🏗️ Project Architecture
-
-This project follows a **Feature-Based** and **Layered Architecture**:
-
-- **BFF (Backend-for-Frontend)**: Located in `src/app/api/`. These routes handle data fetching from upstream APIs, validation with **Zod**, and transformation for frontend consumption.
-- **Frontend Layer**: Built with **Next.js App Router** and **Tailwind CSS**. 
-- **Data Fetching Layer**: Powered by **TanStack Query** (React Query) with optimized `staleTime` and caching strategies to minimize network overhead.
-- **Service Layer**: Pure logic for API communication, decoupled from UI components.
-- **Utility Layer**: Pure functional logic (calculations, formatting) with 100% test coverage.
-
-## 🕵️ Troubleshooting
-
-### Port 3000 is occupied
-If you receive an `EADDRINUSE` error, you can change the port in `package.json` scripts or run:
-```bash
-npm run dev -- -p 3001
-```
-
-### API Failures
-The BFF is designed with resilience in mind. If the upstream VatComply API is down, check the server logs in your terminal. The BFF uses Next.js `revalidate` for stale-while-revalidate caching, meaning it may serve slightly older data if the upstream is unreachable.
-
-## 🛡️ Resilience & Scaling
-- **Validation**: Every API response is strictly validated using **Zod** schemas.
-- **Caching**: Multi-layer caching (Browser -> BFF -> Upstream).
-- **Clean Code**: SOLID principles followed throughout the codebase for ease of maintainability and testing.
+### Caching issues
+The project uses the Next.js Data Cache. To force a refresh during development, restart the dev server or modify the `revalidate` value in the BFF route.
