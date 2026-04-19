@@ -43,7 +43,7 @@ export default async function ConversionResult({ amount, from, to }: ConversionR
           <div className="flex gap-3">
             <Info size={20} className="text-brand-purple shrink-0 mt-0.5" aria-hidden="true" />
             <p className="text-sm text-gray-500 leading-relaxed">
-              We use the mid-market rate for our Converter. This is for informational purposes only. You won't receive this rate when sending money.
+              We use the mid-market rate for our Converter. This is for informational purposes only. You won&apos;t receive this rate when sending money.
             </p>
           </div>
         </div>

@@ -13,3 +13,8 @@ next-env.d.ts
 playwright-report/
 test-results/
 blob-report/
+
+# Storybook
+storybook-static/
+.storybook-cache/
+node_modules/.cache/storybook/

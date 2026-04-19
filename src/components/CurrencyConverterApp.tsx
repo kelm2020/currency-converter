@@ -145,7 +145,7 @@ export default function CurrencyConverterApp() {
               <div className="flex gap-3">
                 <Info size={16} className="text-[#5f37ff] shrink-0 mt-0.5" />
                 <p className="text-[13px] text-gray-500 leading-relaxed">
-                  We use the mid-market rate for our Converter. This is for informational purposes only. You won't receive this rate when sending money.
+                  We use the mid-market rate for our Converter. This is for informational purposes only. You won&apos;t receive this rate when sending money.
                 </p>
               </div>
             </div>
