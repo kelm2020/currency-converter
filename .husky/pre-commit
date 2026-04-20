@@ -14,4 +14,17 @@ if [ $? -ne 0 ]; then
   exit 1
 fi
 
+# 3. AI-first guardrails
+npm run audit:architecture
+if [ $? -ne 0 ]; then
+  echo "❌ [Troubleshooting] Architecture observer detected a blocking rule violation."
+  exit 1
+fi
+
+npm run check:ai-context
+if [ $? -ne 0 ]; then
+  echo "❌ [Troubleshooting] AI context is out of sync with the current code."
+  exit 1
+fi
+
 echo "✅ [Pre-commit] All checks passed."

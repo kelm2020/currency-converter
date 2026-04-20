@@ -164,3 +164,45 @@ Los tests actuales cubren:
 - Si cambias un contrato, actualiza tests y esta documentación en el mismo cambio.
 - Evitar `any`; cuando TypeScript no pueda inferir bien por Zod, usar tipos explícitos o wrappers tipados.
 - Mantener `src/lib/*` como fachadas compatibles mientras sigan siendo usadas por el repo.
+
+<!-- AI-CONTEXT:GENERATED START -->
+
+# AI Context Snapshot
+
+> Archivo generado para asistir la sincronización de `AI_CONTEXT.md` con el código real.
+
+## Domain Inventory
+
+- `src/domain/entities/exchange-snapshot.ts`
+  - exports: CurrencyRate, ExchangeSnapshot
+- `src/domain/ports/exchange-rates-provider.ts`
+  - exports: ExchangeRatesProviderPort
+- `src/domain/ports/logger-port.ts`
+  - exports: LogContext, LoggerPort
+- `src/domain/use-cases/convert-currency.ts`
+  - exports: ConvertCurrencyInput, ConversionQuote, convertCurrency
+- `src/domain/use-cases/get-exchange-snapshot.ts`
+  - exports: createGetExchangeSnapshot
+
+## Infrastructure Contracts
+
+- `src/infrastructure/contracts/exchange-api.ts`
+  - exports: ExchangeRate, ExchangeResponse, CurrencyCodeSchema, ExchangeRateSchema, ExchangeResponseSchema, ExchangeQuerySchema, ProblemDetailsSchema, ExchangeQuery, ProblemDetailsResponse
+- `src/infrastructure/contracts/vatcomply.ts`
+  - exports: ExternalRatesSchema, ExternalCurrenciesSchema, ExternalRates, ExternalCurrencies
+
+## Infrastructure Adapters
+
+- `src/infrastructure/adapters/console-logger.ts`
+  - exports: logger
+- `src/infrastructure/adapters/vatcomply-exchange-rates-provider.ts`
+  - exports: VatComplyExchangeRatesProvider
+- `src/infrastructure/adapters/zod-schema-validator.ts`
+  - exports: ZodSchemaValidator
+
+## Delivery Endpoints
+
+- `src/app/api/exchange/route.ts`
+  - exports: GET
+
+<!-- AI-CONTEXT:GENERATED END -->
