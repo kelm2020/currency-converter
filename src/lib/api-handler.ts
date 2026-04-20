@@ -1,39 +1,53 @@
-import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
-import { logger } from './logger';
-import { AppError, ValidationError } from './exceptions';
+import { NextResponse } from 'next/server';
+import type { LoggerPort } from '@/domain/ports/logger-port';
+import { logger } from '@/infrastructure/adapters/console-logger';
+import {
+  AppError,
+  UnexpectedApplicationError,
+  ValidationError,
+} from '@/lib/exceptions';
 
 /**
- * Higher-order function to standardize API Route Handler error handling.
- * Implements RFC 7807 (Problem Details).
+ * Higher-order function to standardize Route Handler error handling using RFC 7807.
  */
-export function withErrorHandler(handler: Function) {
-  return async (...args: any[]) => {
+export function withErrorHandler<TArgs extends [Request, ...unknown[]]>(
+  handler: (...args: TArgs) => Promise<Response>,
+  dependencies: { logger: LoggerPort } = { logger }
+) {
+  return async (...args: TArgs): Promise<Response> => {
     try {
       return await handler(...args);
     } catch (error) {
-      const timestamp = new Date().toISOString();
-      let responseError: AppError;
+      const responseError =
+        error instanceof AppError
+          ? error
+          : error instanceof ZodError
+            ? new ValidationError('Contract validation failed.', {
+                issues: error.issues,
+              })
+            : new UnexpectedApplicationError(
+                error instanceof Error ? error.message : 'Unknown Internal Server Error'
+              );
 
-      if (error instanceof AppError) {
-        responseError = error;
-      } else if (error instanceof ZodError) {
-        // Transform Zod validation error to domain ValidationError
-        responseError = new ValidationError('Contract Validation Failed', {
-          issues: error.issues,
-        });
-      } else {
-        // Genuine unhandled exception
-        const message = error instanceof Error ? error.message : 'Unknown Internal Server Error';
-        responseError = new AppError(message, 500, 'INTERNAL_SERVER_ERROR');
-      }
+      const [request] = args;
+      const instance = new URL(request.url).pathname;
 
-      logger.error(`API_EXCEPTION_CAUGHT [${responseError.code}]`, { 
-        timestamp,
-        path: args[0]?.url 
-      }, responseError);
+      dependencies.logger.error(
+        `API_EXCEPTION_CAUGHT [${responseError.code}]`,
+        {
+          instance,
+          method: request.method,
+        },
+        responseError
+      );
 
-      return NextResponse.json(responseError.toJSON(), { status: responseError.status });
+      return NextResponse.json(responseError.toProblemDetails(instance), {
+        status: responseError.status,
+        headers: {
+          'Content-Type': 'application/problem+json',
+        },
+      });
     }
   };
 }

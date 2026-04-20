@@ -2,9 +2,6 @@ import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import ConversionResult from './ConversionResult';
 
-// Since ConversionResult is a server component (async), 
-// we provide a wrapper that helps Storybook handle it if possible, 
-// or simply document its expected visual output.
 const meta: Meta<typeof ConversionResult> = {
   title: 'Components/ConversionResult',
   component: ConversionResult,
@@ -21,10 +18,35 @@ const meta: Meta<typeof ConversionResult> = {
 export default meta;
 type Story = StoryObj<typeof ConversionResult>;
 
+const baseArgs = {
+  amount: 100,
+  from: 'USD',
+  fromName: 'US Dollar',
+  to: 'EUR',
+  toName: 'Euro',
+  result: 85,
+  exchangeRate: 0.85,
+  inverseRate: 1 / 0.85,
+  isLoading: false,
+  isError: false,
+  errorMessage: null,
+};
+
 export const Loading: Story = {
   args: {
-    amount: 100,
-    from: 'USD',
-    to: 'EUR',
+    ...baseArgs,
+    isLoading: true,
+  },
+};
+
+export const Default: Story = {
+  args: baseArgs,
+};
+
+export const Error: Story = {
+  args: {
+    ...baseArgs,
+    isError: true,
+    errorMessage: 'Market connection lost',
   },
 };

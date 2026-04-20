@@ -1,26 +1,50 @@
 import { describe, it, expect, vi } from 'vitest';
-import { convertCurrency, formatCurrency } from './currencyUtils';
+import { convertCurrency } from '@/domain/use-cases/convert-currency';
+import { formatCurrency } from './currencyUtils';
 
 describe('Currency Logic Utilities', () => {
   describe('convertCurrency', () => {
+    const rates = [
+      { code: 'EUR', rate: 0.85, name: 'Euro', symbol: '€' },
+      { code: 'JPY', rate: 150, name: 'Japanese Yen', symbol: '¥' },
+    ];
+
     it('calculates conversion correctly with positive rate', () => {
-      expect(convertCurrency(100, 0.85)).toBe(85);
+      expect(
+        convertCurrency({ amount: 100, targetCurrency: 'EUR', rates }).convertedAmount
+      ).toBe(85);
     });
 
     it('returns 0 for negative input amounts', () => {
-      expect(convertCurrency(-100, 0.85)).toBe(0);
+      expect(
+        convertCurrency({ amount: -100, targetCurrency: 'EUR', rates }).convertedAmount
+      ).toBe(0);
     });
 
     it('handles zero amount correctly', () => {
-      expect(convertCurrency(0, 500)).toBe(0);
+      expect(
+        convertCurrency({ amount: 0, targetCurrency: 'JPY', rates }).convertedAmount
+      ).toBe(0);
     });
 
     it('handles zero rate correctly', () => {
-      expect(convertCurrency(100, 0)).toBe(0);
+      expect(
+        convertCurrency({
+          amount: 100,
+          targetCurrency: 'USD',
+          rates: [{ code: 'USD', rate: 0, name: 'US Dollar', symbol: '$' }],
+        }).convertedAmount
+      ).toBe(0);
     });
 
     it('handles edge case: very large numbers', () => {
-      expect(convertCurrency(1000000, 1.5)).toBe(1500000);
+      expect(
+        convertCurrency({
+          amount: 1000000,
+          targetCurrency: 'JPY',
+          rates,
+        }).convertedAmount
+      ).toBe(150000000);
     });
   });
 

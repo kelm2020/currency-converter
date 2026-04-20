@@ -33,24 +33,35 @@ const mockCurrencies = {
   JPY: { name: 'Japanese Yen', symbol: '¥' },
 };
 
+const mockCurrencyList = Object.entries(mockCurrencies).map(([code, currency], index) => ({
+  code,
+  name: currency.name,
+  symbol: currency.symbol,
+  rate: index + 1,
+}));
+
 export const Default: Story = {
   args: {
-    currencies: mockCurrencies,
-    initialValues: {
-      amount: 100,
-      from: 'USD',
-      to: 'EUR',
-    },
+    amount: 100,
+    from: 'USD',
+    to: 'EUR',
+    setAmount: () => undefined,
+    setFrom: () => undefined,
+    setTo: () => undefined,
+    handleSwap: () => undefined,
+    currencies: mockCurrencyList,
   },
 };
 
 export const LargeAmount: Story = {
   args: {
-    currencies: mockCurrencies,
-    initialValues: {
-      amount: 1500000.50,
-      from: 'GBP',
-      to: 'JPY',
-    },
+    amount: 1500000.5,
+    from: 'GBP',
+    to: 'JPY',
+    setAmount: () => undefined,
+    setFrom: () => undefined,
+    setTo: () => undefined,
+    handleSwap: () => undefined,
+    currencies: mockCurrencyList,
   },
 };

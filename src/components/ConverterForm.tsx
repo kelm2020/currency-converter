@@ -31,7 +31,7 @@ export default function ConverterForm({
   handleSwap
 }: ConverterFormProps) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end mb-10">
+    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start mb-10">
       <div className="md:col-span-3 space-y-2">
         <label htmlFor="amount-input" className="block text-sm font-bold text-[#5c667b]">Amount</label>
         <input
@@ -39,8 +39,14 @@ export default function ConverterForm({
           type="number"
           value={amount}
           onChange={(e) => setAmount(Math.max(0, parseFloat(e.target.value) || 0))}
+          min="0"
+          inputMode="decimal"
+          aria-describedby="amount-helper"
           className="w-full h-12 px-4 bg-white border border-gray-200 rounded-md font-bold focus:ring-2 focus:ring-[#5f37ff] focus:border-transparent outline-none transition-all shadow-sm"
         />
+        <p id="amount-helper" className="text-xs text-[#5c667b]">
+          Enter a non-negative amount to convert.
+        </p>
       </div>
 
       <div className="md:col-span-4 space-y-2">
@@ -58,7 +64,7 @@ export default function ConverterForm({
         </select>
       </div>
 
-      <div className="md:col-span-1 flex justify-center pb-1">
+      <div className="md:col-span-1 flex justify-center md:pt-8">
         <button 
           onClick={handleSwap}
           className="w-10 h-10 flex items-center justify-center rounded-full border border-gray-200 text-[#5f37ff] hover:bg-[#e1e1ff] transition-all active:scale-95 shadow-sm"
@@ -69,7 +75,7 @@ export default function ConverterForm({
       </div>
 
       <div className="md:col-span-4 space-y-2">
-        <label htmlFor="to-currency" className="block text-sm font-bold text-[#5c667b]">to</label>
+        <label htmlFor="to-currency" className="block text-sm font-bold text-[#5c667b]">To</label>
         <select
           id="to-currency"
           value={to}

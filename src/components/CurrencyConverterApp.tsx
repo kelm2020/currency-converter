@@ -20,9 +20,12 @@ export default function CurrencyConverterApp() {
     to,
     setTo,
     result,
+    exchangeRate,
+    inverseRate,
     currencies,
     isLoading,
     isError,
+    errorMessage,
     handleSwap,
     lastUpdated
   } = useCurrencyConverter();
@@ -66,8 +69,11 @@ export default function CurrencyConverterApp() {
             to={to}
             toName={toCurrencyData?.name || to}
             result={result}
+            exchangeRate={exchangeRate}
+            inverseRate={inverseRate}
             isLoading={isLoading}
             isError={isError}
+            errorMessage={errorMessage}
           />
 
           <div className="mt-10 pt-4 border-t border-gray-50 flex justify-end">

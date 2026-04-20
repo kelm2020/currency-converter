@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { withErrorHandler } from './api-handler';
 import { AppError, ValidationError } from './exceptions';
 import { ZodError } from 'zod';
-import { NextResponse } from 'next/server';
 
 // Mock NextResponse
 vi.mock('next/server', () => ({
@@ -17,8 +16,9 @@ describe('withErrorHandler', () => {
     const handler = vi.fn().mockResolvedValue(successResult);
     const wrapped = withErrorHandler(handler);
     
-    const result = await wrapped('arg1');
-    expect(handler).toHaveBeenCalledWith('arg1');
+    const request = new Request('https://example.com/test');
+    const result = await wrapped(request);
+    expect(handler).toHaveBeenCalledWith(request);
     expect(result).toBe(successResult);
   });
 
@@ -27,7 +27,10 @@ describe('withErrorHandler', () => {
     const handler = vi.fn().mockRejectedValue(appError);
     const wrapped = withErrorHandler(handler);
     
-    const result = await wrapped({ url: '/test' });
+    const result = await wrapped(new Request('https://example.com/test')) as unknown as {
+      status: number;
+      data: { code: string };
+    };
     expect(result.status).toBe(403);
     expect(result.data.code).toBe('FORBIDDEN');
   });
@@ -37,10 +40,13 @@ describe('withErrorHandler', () => {
     const handler = vi.fn().mockRejectedValue(zodError);
     const wrapped = withErrorHandler(handler);
     
-    const result = await wrapped({ url: '/test' });
+    const result = await wrapped(new Request('https://example.com/test')) as unknown as {
+      status: number;
+      data: { code: string; detail: string };
+    };
     expect(result.status).toBe(400);
     expect(result.data.code).toBe('VALIDATION_ERROR');
-    expect(result.data.detail).toContain('Contract Validation Failed');
+    expect(result.data.detail).toContain('Contract validation failed');
   });
 
   it('should handle generic Errors as INTERNAL_SERVER_ERROR', async () => {
@@ -48,7 +54,10 @@ describe('withErrorHandler', () => {
     const handler = vi.fn().mockRejectedValue(genericError);
     const wrapped = withErrorHandler(handler);
     
-    const result = await wrapped({ url: '/test' });
+    const result = await wrapped(new Request('https://example.com/test')) as unknown as {
+      status: number;
+      data: { code: string; detail: string };
+    };
     expect(result.status).toBe(500);
     expect(result.data.code).toBe('INTERNAL_SERVER_ERROR');
     expect(result.data.detail).toBe('Database down');

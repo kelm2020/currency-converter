@@ -29,7 +29,7 @@ const server = setupServer(
   http.get('/api/exchange', () => {
     return HttpResponse.json({
       base: 'USD',
-      date: '2025-08-08',
+      timestamp: '2025-08-08',
       rates: [
         { code: 'USD', rate: 1, name: 'US Dollar', symbol: '$' },
         { code: 'EUR', rate: 0.85, name: 'Euro', symbol: '€' }
@@ -50,8 +50,7 @@ describe('CurrencyConverter Integration', () => {
       </ProvidersTest>
     );
 
-    // Verify initial loading state
-    expect(screen.getByText(/Amount/i)).toBeInTheDocument();
+    expect(screen.getByRole('spinbutton', { name: /^Amount$/i })).toBeInTheDocument();
 
     // Wait for the mock API response to be processed
     await waitFor(() => {
@@ -60,14 +59,23 @@ describe('CurrencyConverter Integration', () => {
       expect(resultElement).toBeInTheDocument();
     }, { timeout: 3000 });
 
-    // Verify formatted result
-    expect(screen.getByText(/0.85/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /0.85 Euro/i })).toBeInTheDocument();
   });
 
   it('shows error state when API fails', async () => {
     server.use(
       http.get('/api/exchange', () => {
-        return new HttpResponse(null, { status: 500 });
+        return HttpResponse.json(
+          {
+            type: 'https://app.currency-converter.com/errors/internal_server_error',
+            title: 'Internal Server Error',
+            status: 500,
+            detail: 'Market connection lost',
+            code: 'INTERNAL_SERVER_ERROR',
+            severity: 'error',
+          },
+          { status: 500 }
+        );
       })
     );
 

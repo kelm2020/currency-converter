@@ -2,9 +2,8 @@
 
 import React, { useEffect } from 'react';
 import { logger } from '@/lib/logger';
-import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { motion } from 'motion/react';
-import Link from 'next/link';
 
 /**
  * Root Error Boundary
@@ -33,8 +32,14 @@ export default function GlobalError({
         
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Something went wrong</h1>
         <p className="text-gray-500 mb-8 leading-relaxed">
-          We encountered an unexpected error.
+          We encountered an unexpected error. The incident has been logged so the system can be diagnosed quickly.
         </p>
+
+        {error.digest ? (
+          <p className="text-xs text-gray-400 mb-6" aria-live="polite">
+            Error reference: {error.digest}
+          </p>
+        ) : null}
 
         <div className="flex flex-col gap-3">
           <button

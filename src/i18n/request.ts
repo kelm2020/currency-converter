@@ -3,10 +3,14 @@ import { locales } from './routing';
 import { notFound } from 'next/navigation';
 
 export default getRequestConfig(async ({ locale }) => {
-  // Validate that the incoming `locale` parameter is valid
-  if (!locales.includes(locale as any)) notFound();
+  const requestedLocale = locale ?? 'en';
+
+  if (!locales.includes(requestedLocale)) {
+    notFound();
+  }
 
   return {
-    messages: (await import(`../../messages/${locale}.json`)).default
+    locale: requestedLocale,
+    messages: (await import(`../../messages/${requestedLocale}.json`)).default,
   };
 });

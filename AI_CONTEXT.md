@@ -1,46 +1,166 @@
-# AI Context: Currency Converter Platform
+# AI Context: Currency Converter
 
-> This document provides high-level architectural context for AI agents working on this repository.
+Este archivo es la referencia operativa para agentes de IA que trabajen en este repositorio.
 
-## 🏗️ Architecture Overview
+## Objetivo del sistema
 
-The system follows a **BFF (Backend for Frontend)** pattern using Next.js App Router.
+La app convierte montos entre monedas usando tasas obtenidas desde VatComply. El sistema está diseñado para:
 
-- **Frontend:** React (Next.js) + Tailwind CSS + motion/react (Framer Motion).
-- **BFF Layer:** Route Handlers in `src/app/api/`. Orchestrates external APIs (VatComply) and enforces data contracts.
-- **State Management:** 
-  - **Asynchronous:** TanStack Query v5 with IndexedDB persistence.
-  - **Synchronous:** React Context/Hooks for UI state.
-- **Validation:** Zod is used as the **Single Source of Truth** for internal and external contracts.
+- aislar reglas de negocio del framework
+- validar contratos externos de forma estricta
+- producir errores RFC 7807 legibles por humanos y máquinas
+- mantener una UI accesible y resiliente
 
-## 📁 Project Structure
+## Capas autorizadas
 
-- `src/lib/validations/`: Data schemas (Zod). All types are inferred from here.
-- `src/lib/exceptions.ts`: RFC 7807 compliant error classes.
-- `src/lib/api-handler.ts`: Global wrapper for API routes with logging and standardization.
-- `src/hooks/`: Business logic logic separation.
-- `src/components/`: Atomic UI components.
-- `src/lib/logger.ts`: Enterprise observability module.
+### `src/domain/`
 
-## 🛡️ Error Handling Strategy
+Código puro. No importar React, Next.js, Zod ni adapters concretos.
 
-1. **API Layer:** All routes use `withErrorHandler`. Exceptions are logged with full stack context.
-2. **Client Layer:** `GlobalError` (Error Boundary) handles root crashes. Component-level errors use `sonner` toasts for feedback.
-3. **Validation Layer:** Zod schemas block malformed data at the edges (BFF input/output).
+- `entities/exchange-snapshot.ts`
+  - `CurrencyRate`
+  - `ExchangeSnapshot`
+- `ports/exchange-rates-provider.ts`
+  - interfaz del proveedor de tasas
+- `ports/logger-port.ts`
+  - interfaz de logging
+- `use-cases/convert-currency.ts`
+  - cálculo puro del monto convertido y tasas derivadas
+- `use-cases/get-exchange-snapshot.ts`
+  - orquestación del snapshot a través de puertos
 
-## 🌍 i18n Strategy (Planned)
+### `src/infrastructure/`
 
-Using `next-intl`. Locales stored in `messages/`. Default locale: `en`.
+Implementaciones concretas y contratos de integración.
 
-## 🛠️ Testing Strategy
+- `contracts/vatcomply.ts`
+  - schemas Zod para respuestas del upstream
+- `contracts/exchange-api.ts`
+  - schema query `base`
+  - schema de respuesta pública `{ base, timestamp, rates }`
+  - schema de `Problem Details`
+- `adapters/vatcomply-exchange-rates-provider.ts`
+  - implementación concreta del puerto de tasas
+- `adapters/zod-schema-validator.ts`
+  - adapter mínimo para validación
+- `adapters/console-logger.ts`
+  - logger estructurado
+- `composition/exchange-container.ts`
+  - composition root para inyección de dependencias
 
-- **Unit:** Vitest for logic and schema validation.
-- **Integration:** MSW + React Testing Library for component flows.
-- **E2E:** Playwright for critical user journeys (Conversion, Swap).
+### `src/shared/`
 
-## 🚀 DX Rules for Agents
+- `errors/application-error.ts`
+  - jerarquía de errores de aplicación
+  - serialización RFC 7807
 
-- **Types:** Never use `any`. Always infer from Zod schemas.
-- **Styling:** Tailwind only. Prefer standard design patterns defined in `frontend-design` skill.
-- **Accessibility:** Ensure WCAG 2.1 compliance. Use `aria-label` for icons and controls.
-- **Performance:** Routes are cached using Next.js `next: { revalidate }`.
+### `src/services/`
+
+Fachadas estables para el resto del repo.
+
+- `currencyService.ts`
+  - expone `getExchangeRates(base)`
+  - delega al composition root y devuelve el contrato HTTP normalizado
+
+### `src/app/api/`
+
+Delivery layer Next.js.
+
+- `api/exchange/route.ts`
+  - valida query params
+  - llama al servicio
+  - responde JSON estable
+
+### `src/hooks/` y `src/components/`
+
+Cliente React.
+
+- `useCurrencyConverter.ts`
+  - estado UI + React Query + parse de problemas HTTP
+- `CurrencyConverterApp.tsx`
+  - composición visual
+- `ConverterForm.tsx`
+  - controles accesibles
+- `ConversionResult.tsx`
+  - loading, success y error con regiones anunciables
+
+## Contratos estables
+
+### Request
+
+`GET /api/exchange?base=USD`
+
+- `base`: string ISO de 3 letras
+- default: `USD`
+
+### Response
+
+```json
+{
+  "base": "USD",
+  "timestamp": "2025-08-08",
+  "rates": [
+    {
+      "code": "EUR",
+      "rate": 0.85,
+      "name": "Euro",
+      "symbol": "€"
+    }
+  ]
+}
+```
+
+### Error Response
+
+```json
+{
+  "type": "https://app.currency-converter.com/errors/internal_server_error",
+  "title": "Internal Server Error",
+  "status": 500,
+  "detail": "Database down",
+  "instance": "/api/exchange",
+  "code": "INTERNAL_SERVER_ERROR",
+  "severity": "error"
+}
+```
+
+## Flujo real de ejecución
+
+1. `useCurrencyConverter` dispara `fetch('/api/exchange?base=...')`.
+2. El route handler parsea la query con `ExchangeQuerySchema`.
+3. `currencyService` crea el container de dependencias.
+4. `createGetExchangeSnapshot` invoca el puerto `ExchangeRatesProviderPort`.
+5. `VatComplyExchangeRatesProvider` consulta endpoints de VatComply.
+6. El adapter valida respuestas con `ExternalRatesSchema` y `ExternalCurrenciesSchema`.
+7. El servicio devuelve un snapshot normalizado.
+8. El hook calcula la cotización final con `convertCurrency`.
+9. Si algo falla, `withErrorHandler` transforma la excepción en `application/problem+json`.
+
+## Invariantes que no conviene romper
+
+- El dominio no debe importar framework code.
+- El hook no debe recalcular reglas de negocio ad hoc fuera del dominio.
+- El contrato HTTP público usa `timestamp`, no `date`.
+- Todos los errores de API deben pasar por `withErrorHandler`.
+- Si se agrega un proveedor nuevo, implementar otro adapter; no mutar el dominio.
+- Si cambia el contrato del upstream, primero ajustar schemas en `src/infrastructure/contracts/`.
+
+## Testing expectations
+
+- `npm run type-check`
+- `npm run test:unit`
+
+Los tests actuales cubren:
+
+- servicio y provider con `fetch` mockeado
+- hook/component integration sobre `/api/exchange`
+- errores RFC 7807
+- logger estructurado
+- utilidades de formato y cálculo
+
+## DX rules para agentes
+
+- Preferir tocar `domain` antes que duplicar lógica en `hooks` o `components`.
+- Si cambias un contrato, actualiza tests y esta documentación en el mismo cambio.
+- Evitar `any`; cuando TypeScript no pueda inferir bien por Zod, usar tipos explícitos o wrappers tipados.
+- Mantener `src/lib/*` como fachadas compatibles mientras sigan siendo usadas por el repo.

@@ -12,8 +12,11 @@ interface ConversionResultProps {
   to: string;
   toName: string;
   result: number;
+  exchangeRate: number;
+  inverseRate: number;
   isLoading: boolean;
   isError: boolean;
+  errorMessage?: string | null;
 }
 
 export default function ConversionResult({
@@ -23,12 +26,12 @@ export default function ConversionResult({
   to,
   toName,
   result,
+  exchangeRate,
+  inverseRate,
   isLoading,
-  isError
+  isError,
+  errorMessage,
 }: ConversionResultProps) {
-  const exchangeRate = result > 0 && amount > 0 ? (result / amount) : 0;
-  const inverseRate = exchangeRate > 0 ? (1 / exchangeRate) : 0;
-
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
       <AnimatePresence mode="wait">
@@ -39,14 +42,17 @@ export default function ConversionResult({
             animate={{ opacity: 1 }} 
             exit={{ opacity: 0 }}
             className="flex items-center gap-3 text-[#5f37ff] py-4"
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
           >
             <div className="w-5 h-5 border-2 border-[#5f37ff] border-t-transparent rounded-full animate-spin" />
             <span className="font-bold">Syncing market rates...</span>
           </motion.div>
         ) : isError ? (
-          <div className="flex items-center gap-3 text-red-500 py-4 font-bold">
+          <div className="flex items-center gap-3 text-red-500 py-4 font-bold" role="alert" aria-live="assertive">
             <AlertTriangle size={20} />
-            <span>Market connection lost</span>
+            <span>{errorMessage || 'Market connection lost'}</span>
           </div>
         ) : (
           <motion.div 
@@ -54,6 +60,7 @@ export default function ConversionResult({
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
             className="space-y-1"
+            aria-live="polite"
           >
             <p className="text-xl md:text-2xl font-bold text-[#2e3333]">
               {amount.toFixed(2)} {fromName} =
@@ -62,6 +69,9 @@ export default function ConversionResult({
               {formatCurrency(result, to)} {toName}
             </h2>
             <p className="text-xs font-bold text-gray-400 mt-2 uppercase tracking-tight">
+              1 {from} = {exchangeRate.toFixed(6)} {to}
+            </p>
+            <p className="text-xs font-bold text-gray-400 uppercase tracking-tight">
               1 {to} = {inverseRate.toFixed(6)} {from}
             </p>
           </motion.div>
