@@ -26,6 +26,8 @@
 
 - `src/infrastructure/adapters/console-logger.ts`
   - exports: logger
+- `src/infrastructure/adapters/null-logger.ts`
+  - exports: nullLogger
 - `src/infrastructure/adapters/vatcomply-exchange-rates-provider.ts`
   - exports: VatComplyExchangeRatesProvider
 - `src/infrastructure/adapters/zod-schema-validator.ts`
