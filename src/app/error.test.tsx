@@ -13,9 +13,9 @@ vi.mock('@/lib/logger', () => ({
 
 describe('GlobalError', () => {
   const mockReset = vi.fn();
-  const mockError = new Error('Test Crash');
-  // @ts-ignore
-  mockError.digest = 'test-digest-123';
+  const mockError = Object.assign(new Error('Test Crash'), {
+    digest: 'test-digest-123',
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -23,7 +23,7 @@ describe('GlobalError', () => {
 
   it('renders error message and logs it', () => {
     render(<GlobalError error={mockError} reset={mockReset} />);
-    
+
     expect(screen.getByText('Something went wrong')).toBeInTheDocument();
     expect(logger.error).toHaveBeenCalledWith(
       'CLIENT_SIDE_UNHANDLED_EXCEPTION',
@@ -34,10 +34,10 @@ describe('GlobalError', () => {
 
   it('calls reset when "Try again" button is clicked', () => {
     render(<GlobalError error={mockError} reset={mockReset} />);
-    
+
     const retryButton = screen.getByText('Try again');
     fireEvent.click(retryButton);
-    
+
     expect(mockReset).toHaveBeenCalledTimes(1);
   });
 });

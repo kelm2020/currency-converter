@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { withErrorHandler } from './api-handler';
-import { AppError, ValidationError } from './exceptions';
+import { AppError } from './exceptions';
 import { ZodError } from 'zod';
 
 // Mock NextResponse
@@ -15,7 +15,7 @@ describe('withErrorHandler', () => {
     const successResult = { ok: true };
     const handler = vi.fn().mockResolvedValue(successResult);
     const wrapped = withErrorHandler(handler);
-    
+
     const request = new Request('https://example.com/test');
     const result = await wrapped(request);
     expect(handler).toHaveBeenCalledWith(request);
@@ -26,8 +26,8 @@ describe('withErrorHandler', () => {
     const appError = new AppError('Logic Failure', 403, 'FORBIDDEN');
     const handler = vi.fn().mockRejectedValue(appError);
     const wrapped = withErrorHandler(handler);
-    
-    const result = await wrapped(new Request('https://example.com/test')) as unknown as {
+
+    const result = (await wrapped(new Request('https://example.com/test'))) as unknown as {
       status: number;
       data: { code: string };
     };
@@ -39,8 +39,8 @@ describe('withErrorHandler', () => {
     const zodError = new ZodError([]);
     const handler = vi.fn().mockRejectedValue(zodError);
     const wrapped = withErrorHandler(handler);
-    
-    const result = await wrapped(new Request('https://example.com/test')) as unknown as {
+
+    const result = (await wrapped(new Request('https://example.com/test'))) as unknown as {
       status: number;
       data: { code: string; detail: string };
     };
@@ -53,8 +53,8 @@ describe('withErrorHandler', () => {
     const genericError = new Error('Database down');
     const handler = vi.fn().mockRejectedValue(genericError);
     const wrapped = withErrorHandler(handler);
-    
-    const result = await wrapped(new Request('https://example.com/test')) as unknown as {
+
+    const result = (await wrapped(new Request('https://example.com/test'))) as unknown as {
       status: number;
       data: { code: string; detail: string };
     };

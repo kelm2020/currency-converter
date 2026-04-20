@@ -1,5 +1,3 @@
-import React from 'react';
-
 /**
  * Mock for next/navigation
  * Used to avoid "invariant expected app router to be mounted" error in Storybook with Vite builder.

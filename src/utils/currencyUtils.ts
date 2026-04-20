@@ -4,7 +4,7 @@
  * @param currencyCode The ISO currency code.
  * @returns Formatted currency string.
  */
-export const formatCurrency = (amount: number, currencyCode: string): string => {
+export const formatCurrency = (amount: number, _currencyCode: string): string => {
   try {
     return new Intl.NumberFormat('en-US', {
       style: 'decimal',

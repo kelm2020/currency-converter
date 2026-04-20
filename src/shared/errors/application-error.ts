@@ -108,7 +108,7 @@ export class ExternalDependencyError extends ApplicationError {
 }
 
 export class RateLimitError extends ApplicationError {
-  constructor(_message = 'Too many requests. Please try again later.') {
+  constructor() {
     super('Too many requests. Please try again later.', {
       status: 429,
       code: 'RATE_LIMIT_EXCEEDED',
