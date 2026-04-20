@@ -1,5 +1,38 @@
 # ROADMAP AI-FIRST
 
+## Estado de esta etapa
+
+Esta branch deja cerrada una primera etapa ejecutable del roadmap.
+
+### Completado
+
+- `architecture-observer` implementado como script operativo
+- `zod-contract-guardian` implementado para revisar contratos en bordes
+- `ai-context-sync` implementado con snapshot generado e inyección en `AI_CONTEXT.md`
+- reporte de modernización React 19 implementado y conectado al flujo del repo
+- comandos orquestadores AI-first agregados a `package.json`
+- guardrails conectados a hooks locales
+- `loading.tsx` agregado como primer paso concreto de streaming UX
+- hidratación server-first inicial para exchange rates agregada en `src/app/page.tsx`
+- simplificación del estado cliente hacia `marketStatus`
+- persistencia de React Query migrada a `PersistQueryClientProvider`
+
+### Diferido al siguiente ciclo
+
+- seguir reduciendo el fetch cliente en `src/hooks/useCurrencyConverter.ts`
+- evaluar si ese flujo termina en una frontera más server-driven o si queda intencionalmente en React Query
+- avanzar con autofixes más agresivos o PR automation
+
+### Estado de salida
+
+El roadmap no queda “terminado” en sentido absoluto, pero sí queda cerrada esta fase de implementación inicial:
+
+- el repo ya se audita mejor
+- la documentación viva ya se sincroniza
+- la vigilancia React 19 ya produce backlog real
+- ya ejecutamos refactors guiados por esa auditoría
+- queda una sola oportunidad `medium` abierta para el próximo ciclo
+
 ## Propósito
 
 Este roadmap define cómo transformar `currency-converter` en un repositorio que no sólo compile y funcione, sino que además se defienda solo, se documente solo y se modernice solo.

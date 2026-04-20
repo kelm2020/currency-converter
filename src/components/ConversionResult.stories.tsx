@@ -27,15 +27,13 @@ const baseArgs = {
   result: 85,
   exchangeRate: 0.85,
   inverseRate: 1 / 0.85,
-  isLoading: false,
-  isError: false,
-  errorMessage: null,
+  marketStatus: { state: 'ready' as const },
 };
 
 export const Loading: Story = {
   args: {
     ...baseArgs,
-    isLoading: true,
+    marketStatus: { state: 'loading' as const },
   },
 };
 
@@ -46,7 +44,6 @@ export const Default: Story = {
 export const Error: Story = {
   args: {
     ...baseArgs,
-    isError: true,
-    errorMessage: 'Market connection lost',
+    marketStatus: { state: 'error' as const, message: 'Market connection lost' },
   },
 };

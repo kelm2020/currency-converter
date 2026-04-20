@@ -15,15 +15,9 @@ if [ $? -ne 0 ]; then
 fi
 
 # 3. AI-first guardrails
-npm run audit:architecture
+npm run check:ai-first
 if [ $? -ne 0 ]; then
-  echo "❌ [Troubleshooting] Architecture observer detected a blocking rule violation."
-  exit 1
-fi
-
-npm run check:ai-context
-if [ $? -ne 0 ]; then
-  echo "❌ [Troubleshooting] AI context is out of sync with the current code."
+  echo "❌ [Troubleshooting] AI-first guardrails detected an issue in architecture, contracts or context sync."
   exit 1
 fi
 

@@ -1,5 +1,9 @@
 import { createExchangeContainer } from '@/infrastructure/composition/exchange-container';
-import { ExchangeResponseSchema, type ExchangeResponse } from '@/infrastructure/contracts/exchange-api';
+import {
+  ExchangeResponseSchema,
+  type ExchangeResponse,
+} from '@/infrastructure/contracts/exchange-api';
+import { nullLogger } from '@/infrastructure/adapters/null-logger';
 
 /**
  * Application-facing service kept as a stable facade for route handlers and tests.
@@ -11,5 +15,16 @@ export const currencyService = {
     const snapshot = await container.getExchangeSnapshot({ baseCurrency: base });
 
     return ExchangeResponseSchema.parse(snapshot) as ExchangeResponse;
+  },
+
+  async getExchangeRatesBestEffort(base: string = 'USD'): Promise<ExchangeResponse | null> {
+    try {
+      const container = createExchangeContainer(fetch, nullLogger);
+      const snapshot = await container.getExchangeSnapshot({ baseCurrency: base });
+
+      return ExchangeResponseSchema.parse(snapshot) as ExchangeResponse;
+    } catch {
+      return null;
+    }
   },
 };

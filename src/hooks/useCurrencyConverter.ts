@@ -11,6 +11,8 @@ import {
   type ExchangeResponse,
 } from '@/infrastructure/contracts/exchange-api';
 import { ZodSchemaValidator } from '@/infrastructure/adapters/zod-schema-validator';
+import { getExchangeQueryKey } from '@/lib/exchange-query';
+import type { MarketStatus } from '@/lib/market-status';
 
 const schemaValidator = new ZodSchemaValidator();
 const exchangeResponseParser = ExchangeResponseSchema as {
@@ -38,10 +40,7 @@ interface UseCurrencyConverterResult {
   exchangeRate: number;
   inverseRate: number;
   currencies: ExchangeRate[];
-  isLoading: boolean;
-  isError: boolean;
-  error: Error | null;
-  errorMessage: string | null;
+  marketStatus: MarketStatus;
   handleSwap: () => void;
   lastUpdated?: string;
   baseCurrency?: string;
@@ -56,8 +55,8 @@ export function useCurrencyConverter(): UseCurrencyConverterResult {
   const [from, setFrom] = useState<string>('USD');
   const [to, setTo] = useState<string>('EUR');
 
-  const { data, isLoading, isError, error } = useQuery<ExchangeResponse>({
-    queryKey: ['exchange', from],
+  const { data, status, error } = useQuery<ExchangeResponse>({
+    queryKey: getExchangeQueryKey(from),
     queryFn: async () => {
       const res = await fetch(`/api/exchange?base=${from}`);
       const payload: unknown = await res.json();
@@ -70,6 +69,21 @@ export function useCurrencyConverter(): UseCurrencyConverterResult {
     },
     staleTime: 1000 * 60 * 5,
   });
+
+  const marketStatus = useMemo<MarketStatus>(() => {
+    if (status === 'pending') {
+      return { state: 'loading' };
+    }
+
+    if (status === 'error') {
+      return {
+        state: 'error',
+        message: error instanceof Error ? error.message : 'Market connection lost',
+      };
+    }
+
+    return { state: 'ready' };
+  }, [error, status]);
 
   const currencies = useMemo<ExchangeRate[]>(() => {
     return data?.rates ?? [];
@@ -99,10 +113,7 @@ export function useCurrencyConverter(): UseCurrencyConverterResult {
     exchangeRate: conversionQuote.exchangeRate,
     inverseRate: conversionQuote.inverseRate,
     currencies,
-    isLoading,
-    isError,
-    error,
-    errorMessage: error instanceof Error ? error.message : null,
+    marketStatus,
     handleSwap,
     lastUpdated: data?.timestamp,
     baseCurrency: data?.base,

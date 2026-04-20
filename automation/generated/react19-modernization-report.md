@@ -2,28 +2,18 @@
 
 > Reporte heurístico inicial. No reemplaza revisión humana; prioriza oportunidades de modernización.
 
-Generated at: 2026-04-20T00:55:03.550Z
+Generated at: 2026-04-20T02:40:38.387Z
 
-## Actions / useActionState
+## Summary
 
-- file: `src/hooks/useCurrencyConverter.ts`
-- priority: medium
-- rationale: Se detectó manejo manual de estado de carga o error en un componente cliente.
-- performance-impact: Potencial reducción de boilerplate de UI y mejor integración con transiciones o acciones nativas.
-- recommended-action: Evaluar migrar estados manuales de submit a `useActionState` o a una Action integrada con transición.
+- high: 0
+- medium: 1
+- low: 0
 
 ## Server Actions / Data Boundary
 
 - file: `src/hooks/useCurrencyConverter.ts`
-- priority: high
-- rationale: Hay fetch directo en capa cliente; revisar si parte de esta interacción puede moverse a Server Functions o a una frontera más server-first.
-- performance-impact: Menos JavaScript cliente y menos coordinación manual entre loading, error y data.
-- recommended-action: Revisar si la mutación o la coordinación de datos puede pasar a Server Functions / Server Actions.
-
-## Streaming & Suspense
-
-- file: `src/app`
 - priority: medium
-- rationale: No se detectó `loading.tsx` a nivel de ruta; hay una oportunidad de revisar si el App Router puede entregar una UX más progresiva.
-- performance-impact: Mejor TTI percibido y menos bloqueo visual mientras llegan datos del servidor.
-- recommended-action: Evaluar si conviene introducir `loading.tsx`, boundaries de `Suspense` o streaming progresivo en rutas con fetching pesado.
+- rationale: Hay fetch en capa cliente, pero el proyecto ya muestra una frontera server-first con hidratación inicial. Queda una oportunidad de seguir reduciendo coordinación manual en cliente.
+- performance-impact: La hidratación inicial ya baja trabajo del primer render, pero todavía hay margen para reducir JavaScript cliente y simplificar revalidación.
+- recommended-action: Conservar el warmup server-first y evaluar si la recarga posterior puede simplificarse con boundaries más nativos o una estrategia de navegación server-driven.

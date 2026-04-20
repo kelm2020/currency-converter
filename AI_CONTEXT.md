@@ -76,7 +76,7 @@ Delivery layer Next.js.
 Cliente React.
 
 - `useCurrencyConverter.ts`
-  - estado UI + React Query + parse de problemas HTTP
+  - estado UI + React Query + `marketStatus` semántico + parse de problemas HTTP
 - `CurrencyConverterApp.tsx`
   - composición visual
 - `ConverterForm.tsx`
@@ -126,20 +126,23 @@ Cliente React.
 
 ## Flujo real de ejecución
 
-1. `useCurrencyConverter` dispara `fetch('/api/exchange?base=...')`.
-2. El route handler parsea la query con `ExchangeQuerySchema`.
-3. `currencyService` crea el container de dependencias.
-4. `createGetExchangeSnapshot` invoca el puerto `ExchangeRatesProviderPort`.
-5. `VatComplyExchangeRatesProvider` consulta endpoints de VatComply.
-6. El adapter valida respuestas con `ExternalRatesSchema` y `ExternalCurrenciesSchema`.
-7. El servicio devuelve un snapshot normalizado.
-8. El hook calcula la cotización final con `convertCurrency`.
-9. Si algo falla, `withErrorHandler` transforma la excepción en `application/problem+json`.
+1. `src/app/page.tsx` obtiene en servidor el snapshot inicial de `USD`.
+2. Ese snapshot se hidrata al cliente con React Query para evitar un arranque completamente client-driven.
+3. `useCurrencyConverter` reutiliza ese dato inicial y dispara `fetch('/api/exchange?base=...')` cuando cambia la moneda base.
+4. El route handler parsea la query con `ExchangeQuerySchema`.
+5. `currencyService` crea el container de dependencias.
+6. `createGetExchangeSnapshot` invoca el puerto `ExchangeRatesProviderPort`.
+7. `VatComplyExchangeRatesProvider` consulta endpoints de VatComply.
+8. El adapter valida respuestas con `ExternalRatesSchema` y `ExternalCurrenciesSchema`.
+9. El servicio devuelve un snapshot normalizado.
+10. El hook calcula la cotización final con `convertCurrency`.
+11. Si algo falla, `withErrorHandler` transforma la excepción en `application/problem+json`.
 
 ## Invariantes que no conviene romper
 
 - El dominio no debe importar framework code.
 - El hook no debe recalcular reglas de negocio ad hoc fuera del dominio.
+- La hidratación inicial server-first usa la misma query key compartida que el cliente.
 - El contrato HTTP público usa `timestamp`, no `date`.
 - Todos los errores de API deben pasar por `withErrorHandler`.
 - Si se agrega un proveedor nuevo, implementar otro adapter; no mutar el dominio.
@@ -195,6 +198,8 @@ Los tests actuales cubren:
 
 - `src/infrastructure/adapters/console-logger.ts`
   - exports: logger
+- `src/infrastructure/adapters/null-logger.ts`
+  - exports: nullLogger
 - `src/infrastructure/adapters/vatcomply-exchange-rates-provider.ts`
   - exports: VatComplyExchangeRatesProvider
 - `src/infrastructure/adapters/zod-schema-validator.ts`

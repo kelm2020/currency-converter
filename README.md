@@ -17,6 +17,7 @@ Aplicación de conversión de divisas construida con Next.js App Router, React 1
 - El contrato público del BFF es estable y tipado: `{ base, timestamp, rates }`.
 - Todos los errores de servidor se serializan como `application/problem+json` con `code`, `severity` e `instance`.
 - El cliente usa TanStack Query para fetch, caché y persistencia local, mientras el cálculo de conversión vive en el dominio.
+- La ruta principal ya combina render server-first con hidratación inicial de datos para bajar trabajo del primer render cliente.
 
 ### Decisiones técnicas vigentes
 
@@ -38,7 +39,8 @@ Estas decisiones existieron en iteraciones previas del proyecto y sirven como co
 Estado actual respecto a eso:
 
 - Hoy no hay Server Actions implementadas en el código.
-- Hoy no existe `loading.tsx` ni streaming de ruta activo.
+- Hoy sí existe `src/app/loading.tsx` como loading state nativo de ruta.
+- Hoy existe una hidratación inicial server-first para el snapshot de exchange, pero todavía no hay un flujo full streaming basado en Suspense para toda la app.
 - `next-intl` permanece, pero el repo usa routing plano por compatibilidad y simplicidad operativa.
 
 ## AI-First Engineering
@@ -54,14 +56,16 @@ El proyecto está pensado para que humanos y agentes de IA puedan intervenir sin
 
 ## Data Flow
 
-1. La UI usa `useCurrencyConverter` para manejar monto, monedas y estado async.
-2. El hook consulta `/api/exchange?base=USD`.
-3. El Route Handler valida la query con `ExchangeQuerySchema`.
-4. `currencyService` delega al use case `createGetExchangeSnapshot`.
-5. El use case llama al puerto `ExchangeRatesProviderPort`.
-6. `VatComplyExchangeRatesProvider` obtiene datos de VatComply y valida contratos con Zod.
-7. La respuesta vuelve normalizada como `ExchangeResponse` con `base`, `timestamp` y `rates`.
-8. El cálculo final de conversión ocurre en el dominio con `convertCurrency`.
+1. `src/app/page.tsx` precalienta el snapshot inicial de `USD` en servidor.
+2. Ese snapshot se hidrata al cliente con `HydrationBoundary` para evitar un arranque 100% client-driven.
+3. La UI usa `useCurrencyConverter` para manejar monto, monedas y estado async.
+4. Cuando cambia la moneda base, el hook consulta `/api/exchange?base=...`.
+5. El Route Handler valida la query con `ExchangeQuerySchema`.
+6. `currencyService` delega al use case `createGetExchangeSnapshot`.
+7. El use case llama al puerto `ExchangeRatesProviderPort`.
+8. `VatComplyExchangeRatesProvider` obtiene datos de VatComply y valida contratos con Zod.
+9. La respuesta vuelve normalizada como `ExchangeResponse` con `base`, `timestamp` y `rates`.
+10. El cálculo final de conversión ocurre en el dominio con `convertCurrency`.
 
 ## Frontend Notes
 
@@ -69,7 +73,8 @@ El proyecto está pensado para que humanos y agentes de IA puedan intervenir sin
 
 - El estado interactivo local (`amount`, `from`, `to`) vive en React state.
 - El estado remoto y la caché viven en TanStack Query.
-- La persistencia offline usa `persistQueryClient` + `localStorage`.
+- La persistencia offline usa `PersistQueryClientProvider` + `localStorage`.
+- El estado visual de mercado se expresa con un `marketStatus` semántico en vez de coordinar flags sueltas.
 - Las animaciones usan `motion/react` en:
   - cards
   - headers
@@ -118,7 +123,7 @@ Errores HTTP:
 
 ### Linting y formato
 
-- ESLint extiende `next/core-web-vitals` en [.eslintrc.json](/Users/henry/currency-converter/.eslintrc.json).
+- ESLint 9 usa flat config en [eslint.config.mjs](/Users/henry/currency-converter/eslint.config.mjs).
 - Scripts disponibles:
   - `npm run lint`
   - `npm run lint:fix`
@@ -132,6 +137,7 @@ Husky está configurado para endurecer calidad antes de integrar cambios:
 - `pre-commit`
   - ejecuta `scripts/check-secrets.sh`
   - ejecuta `lint-staged`
+  - ejecuta `npm run check:ai-first`
 - `commit-msg`
   - ejecuta `commitlint`
 - `pre-push`
@@ -155,6 +161,15 @@ Husky está configurado para endurecer calidad antes de integrar cambios:
 - `npm run lint:fix`: corrige automáticamente issues de lint cuando es posible.
 - `npm run format`: formatea el repo con Prettier.
 - `npm run type-check`: validación TypeScript.
+- `npm run audit:architecture`: verifica fronteras de arquitectura.
+- `npm run audit:contracts`: detecta contratos sin validación explícita.
+- `npm run sync:ai-context`: regenera el snapshot operativo de `AI_CONTEXT.md`.
+- `npm run check:ai-context`: falla si `AI_CONTEXT.md` quedó desincronizado.
+- `npm run report:react19`: genera backlog heurístico de modernización.
+- `npm run sync:ai-first`: sincroniza contexto AI y reporte React 19.
+- `npm run check:ai-first`: corre guardrails AI-first consolidados.
+- `npm run maintain:ai-first`: muestra tareas de mantenimiento AI-first.
+- `npm run fix:ai-first`: aplica fixes seguros de mantenimiento AI-first.
 
 ### Testing
 

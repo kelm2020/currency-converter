@@ -43,9 +43,14 @@ function addFinding(findings, category, filePath, rationale, impact, priority, r
 async function main() {
   const files = await collectFiles(srcDir);
   const findings = [];
+  const sourceEntries = await Promise.all(
+    files.map(async (file) => [file, await readFile(file, 'utf8')])
+  );
+  const hasServerSideQueryHydration = sourceEntries.some(([, sourceCode]) =>
+    /HydrationBoundary|dehydrate\s*\(|setQueryData\s*\(|prefetchQuery\s*\(/.test(sourceCode)
+  );
 
-  for (const file of files) {
-    const sourceCode = await readFile(file, 'utf8');
+  for (const [file, sourceCode] of sourceEntries) {
     const isClientComponent = sourceCode.includes("'use client'") || sourceCode.includes('"use client"');
 
     if (isClientComponent && /useState<[^>]*>\([^)]*\)\s*;?/m.test(sourceCode) && /(isLoading|isError|isPending)/.test(sourceCode)) {
@@ -65,10 +70,28 @@ async function main() {
         findings,
         'Server Actions / Data Boundary',
         file,
-        'Hay fetch directo en capa cliente; revisar si parte de esta interacción puede moverse a Server Functions o a una frontera más server-first.',
-        'Menos JavaScript cliente y menos coordinación manual entre loading, error y data.',
-        'high',
-        'Revisar si la mutación o la coordinación de datos puede pasar a Server Functions / Server Actions.'
+        hasServerSideQueryHydration
+          ? 'Hay fetch en capa cliente, pero el proyecto ya muestra una frontera server-first con hidratación inicial. Queda una oportunidad de seguir reduciendo coordinación manual en cliente.'
+          : 'Hay fetch directo en capa cliente; revisar si parte de esta interacción puede moverse a Server Functions o a una frontera más server-first.',
+        hasServerSideQueryHydration
+          ? 'La hidratación inicial ya baja trabajo del primer render, pero todavía hay margen para reducir JavaScript cliente y simplificar revalidación.'
+          : 'Menos JavaScript cliente y menos coordinación manual entre loading, error y data.',
+        hasServerSideQueryHydration ? 'medium' : 'high',
+        hasServerSideQueryHydration
+          ? 'Conservar el warmup server-first y evaluar si la recarga posterior puede simplificarse con boundaries más nativos o una estrategia de navegación server-driven.'
+          : 'Revisar si la mutación o la coordinación de datos puede pasar a Server Functions / Server Actions.'
+      );
+    }
+
+    if (isClientComponent && /useEffect\s*\(/.test(sourceCode) && /fetch\s*\(|persistQueryClient|createSyncStoragePersister/.test(sourceCode)) {
+      addFinding(
+        findings,
+        'Server Actions / Client Effects',
+        file,
+        'Se detectó coordinación de datos o persistencia desde `useEffect` en cliente.',
+        'Mover parte de la coordinación al servidor o reducir efectos manuales puede achicar hidratación y bajar complejidad de arranque.',
+        'medium',
+        'Revisar si la inicialización puede moverse a una frontera server-first o a APIs nativas menos manuales.'
       );
     }
 
@@ -81,6 +104,48 @@ async function main() {
         'Mejora de respuesta percibida sin sobrehidratar el cliente.',
         'low',
         'Auditar si el optimistic state está asociado a una Action o transición real.'
+      );
+    }
+
+    if (/useQuery\s*\(/.test(sourceCode) && /fetch\s*\(/.test(sourceCode)) {
+      addFinding(
+        findings,
+        'React 19 Native Boundary Review',
+        file,
+        hasServerSideQueryHydration
+          ? 'Hay una capa cliente que combina fetch directo con estado remoto administrado por librería, aunque ahora convive con hidratación inicial desde el servidor.'
+          : 'Hay una capa cliente que combina fetch directo con estado remoto administrado por librería.',
+        hasServerSideQueryHydration
+          ? 'El primer render ya llega más liviano; la próxima mejora es revisar si la revalidación completa sigue necesitando toda esta capa cliente.'
+          : 'En algunos flujos esto puede resolverse con boundaries server-first, `Suspense` o Actions, reduciendo JS cliente.',
+        hasServerSideQueryHydration ? 'medium' : 'high',
+        hasServerSideQueryHydration
+          ? 'Revisar si conviene conservar React Query sólo para cambios interactivos o seguir migrando el flujo hacia navegación y boundaries server-driven.'
+          : 'Evaluar si este flujo realmente necesita librería cliente o si React 19 + App Router pueden absorber parte del trabajo.'
+      );
+    }
+
+    if (/next\/head/.test(sourceCode)) {
+      addFinding(
+        findings,
+        'Native Metadata',
+        file,
+        'Se detectó uso de `next/head` en un proyecto con App Router.',
+        'Migrar a metadata nativa reduce APIs superpuestas y simplifica el árbol de render.',
+        'medium',
+        'Migrar este caso a `export const metadata` o a metadata de segmento si aplica.'
+      );
+    }
+
+    if (/forwardRef\s*\(/.test(sourceCode)) {
+      addFinding(
+        findings,
+        'Ref Simplification',
+        file,
+        'Se detectó uso de `forwardRef`; conviene revisar si sigue siendo necesario o si puede simplificarse.',
+        'Menos wrappers y menos superficie de compatibilidad en componentes cliente.',
+        'low',
+        'Auditar si el componente realmente necesita forwarding o si puede exponerse de manera más directa.'
       );
     }
   }
@@ -112,6 +177,21 @@ async function main() {
   if (findings.length === 0) {
     lines.push('No se detectaron oportunidades obvias con las heurísticas actuales.');
   } else {
+    const countsByPriority = findings.reduce(
+      (accumulator, finding) => {
+        accumulator[finding.priority] = (accumulator[finding.priority] ?? 0) + 1;
+        return accumulator;
+      },
+      { high: 0, medium: 0, low: 0 }
+    );
+
+    lines.push('## Summary');
+    lines.push('');
+    lines.push(`- high: ${countsByPriority.high}`);
+    lines.push(`- medium: ${countsByPriority.medium}`);
+    lines.push(`- low: ${countsByPriority.low}`);
+    lines.push('');
+
     for (const finding of findings) {
       lines.push(`## ${finding.category}`);
       lines.push('');

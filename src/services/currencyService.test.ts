@@ -33,12 +33,12 @@ describe('currencyService', () => {
     });
 
     const result = await currencyService.getExchangeRates('USD');
-    
+
     expect(result.base).toBe('USD');
     expect(result.rates).toHaveLength(2); // EUR and GBP
     expect(result.timestamp).toBe('2025-08-08');
-    
-    const eur = result.rates.find(r => r.code === 'EUR');
+
+    const eur = result.rates.find((r) => r.code === 'EUR');
     expect(eur).toBeDefined();
     expect(eur?.name).toBe('Euro');
     expect(eur?.rate).toBe(0.85);
@@ -57,8 +57,7 @@ describe('currencyService', () => {
       });
     });
 
-    await expect(currencyService.getExchangeRates('USD'))
-      .rejects.toThrow(ExternalApiError);
+    await expect(currencyService.getExchangeRates('USD')).rejects.toThrow(ExternalApiError);
   });
 
   it('handles unknown currencies by falling back to the code as name', async () => {
@@ -79,7 +78,23 @@ describe('currencyService', () => {
     });
 
     const result = await currencyService.getExchangeRates('USD');
-    const wow = result.rates.find(r => r.code === 'WOW');
+    const wow = result.rates.find((r) => r.code === 'WOW');
     expect(wow?.name).toBe('WOW');
+  });
+
+  it('returns null in best-effort mode when upstream provider fails', async () => {
+    mockFetch.mockImplementation(async (input) => {
+      const url = String(input);
+
+      if (url.includes('/rates')) {
+        throw new Error('network down');
+      }
+
+      return Response.json({
+        USD: { name: 'US Dollar', symbol: '$' },
+      });
+    });
+
+    await expect(currencyService.getExchangeRatesBestEffort('USD')).resolves.toBeNull();
   });
 });

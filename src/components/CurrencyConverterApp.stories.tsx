@@ -46,16 +46,16 @@ interface StoryHarnessProps {
   initialAmount?: number;
   initialFrom?: string;
   initialTo?: string;
-  isError?: boolean;
-  errorMessage?: string;
+  marketStatusOverride?: 'ready' | 'error';
+  marketErrorMessage?: string;
 }
 
 function StoryHarness({
   initialAmount = 1,
   initialFrom = 'USD',
   initialTo = 'EUR',
-  isError = false,
-  errorMessage = 'Market connection lost',
+  marketStatusOverride = 'ready',
+  marketErrorMessage = 'Market connection lost',
 }: StoryHarnessProps) {
   const [amount, setAmount] = useState<number>(initialAmount);
   const [from, setFrom] = useState<string>(initialFrom);
@@ -72,6 +72,10 @@ function StoryHarness({
   const result = amount > 0 && toCurrencyData ? amount * toCurrencyData.rate : 0;
   const exchangeRate = toCurrencyData?.rate ?? 0;
   const inverseRate = exchangeRate > 0 ? 1 / exchangeRate : 0;
+  const marketStatus =
+    marketStatusOverride === 'error'
+      ? { state: 'error' as const, message: marketErrorMessage }
+      : { state: 'ready' as const };
 
   const handleSwap = () => {
     setFrom(safeTo);
@@ -118,9 +122,7 @@ function StoryHarness({
               result={result}
               exchangeRate={exchangeRate}
               inverseRate={inverseRate}
-              isLoading={false}
-              isError={isError}
-              errorMessage={isError ? errorMessage : null}
+              marketStatus={marketStatus}
             />
 
             <div className="mt-10 pt-4 border-t border-gray-50 flex justify-end">
@@ -177,8 +179,8 @@ export const ErrorState: Story = {
       initialAmount={100}
       initialFrom="EUR"
       initialTo="TRY"
-      isError
-      errorMessage="Market connection lost"
+      marketStatusOverride="error"
+      marketErrorMessage="Market connection lost"
     />
   ),
   parameters: {

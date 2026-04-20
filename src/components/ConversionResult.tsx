@@ -4,6 +4,7 @@ import React from 'react';
 import { Info, AlertTriangle } from 'lucide-react';
 import { formatCurrency } from '../utils/currencyUtils';
 import { motion, AnimatePresence } from 'motion/react';
+import type { MarketStatus } from '@/lib/market-status';
 
 interface ConversionResultProps {
   amount: number;
@@ -14,9 +15,7 @@ interface ConversionResultProps {
   result: number;
   exchangeRate: number;
   inverseRate: number;
-  isLoading: boolean;
-  isError: boolean;
-  errorMessage?: string | null;
+  marketStatus: MarketStatus;
 }
 
 export default function ConversionResult({
@@ -28,18 +27,16 @@ export default function ConversionResult({
   result,
   exchangeRate,
   inverseRate,
-  isLoading,
-  isError,
-  errorMessage,
+  marketStatus,
 }: ConversionResultProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
       <AnimatePresence mode="wait">
-        {isLoading ? (
-          <motion.div 
-            key="loading" 
-            initial={{ opacity: 0 }} 
-            animate={{ opacity: 1 }} 
+        {marketStatus.state === 'loading' ? (
+          <motion.div
+            key="loading"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="flex items-center gap-3 text-[#5f37ff] py-4"
             role="status"
@@ -49,13 +46,17 @@ export default function ConversionResult({
             <div className="w-5 h-5 border-2 border-[#5f37ff] border-t-transparent rounded-full animate-spin" />
             <span className="font-bold">Syncing market rates...</span>
           </motion.div>
-        ) : isError ? (
-          <div className="flex items-center gap-3 text-red-500 py-4 font-bold" role="alert" aria-live="assertive">
+        ) : marketStatus.state === 'error' ? (
+          <div
+            className="flex items-center gap-3 text-red-500 py-4 font-bold"
+            role="alert"
+            aria-live="assertive"
+          >
             <AlertTriangle size={20} />
-            <span>{errorMessage || 'Market connection lost'}</span>
+            <span>{marketStatus.message || 'Market connection lost'}</span>
           </div>
         ) : (
-          <motion.div 
+          <motion.div
             key="result"
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
@@ -82,7 +83,8 @@ export default function ConversionResult({
         <div className="flex gap-3">
           <Info size={16} className="text-[#5f37ff] shrink-0 mt-0.5" />
           <p className="text-[13px] text-gray-500 leading-relaxed">
-            We use the mid-market rate for our Converter. This is for informational purposes only. You won&apos;t receive this rate when sending money.
+            We use the mid-market rate for our Converter. This is for informational purposes only.
+            You won&apos;t receive this rate when sending money.
           </p>
         </div>
       </div>
